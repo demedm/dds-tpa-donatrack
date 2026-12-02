@@ -1,20 +1,24 @@
 package ar.edu.utn.frba.dds.GrpcServiceImplementation;
 
 import ar.edu.utn.frba.dds.grpc.*;
+import ar.edu.utn.frba.dds.model.Bienes.Categoria;
+import ar.edu.utn.frba.dds.model.Bienes.Subcategoria;
 import ar.edu.utn.frba.dds.model.necesidad.Necesidad;
 import ar.edu.utn.frba.dds.model.necesidad.Necesidad.TipoNecesidad;
 import ar.edu.utn.frba.dds.model.necesidad.Peticion;
 import ar.edu.utn.frba.dds.repositories.NecesidadRepository;
+import ar.edu.utn.frba.dds.repositories.SubcategoriaRepository;
 import io.grpc.stub.StreamObserver;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class GrpcServiceNecesidadImplementation extends NecesidadServiceGrpc.NecesidadServiceImplBase {
 
+    private final SubcategoriaRepository subcategoriaRepo = SubcategoriaRepository.Instance;
     private final NecesidadRepository necesidadRepo = NecesidadRepository.getInstance();
-
     @Override
     public void crearNecesidad(CrearNecesidadRequest request, StreamObserver<NecesidadResponse> responseObserver) {
         try {
@@ -160,6 +164,52 @@ public class GrpcServiceNecesidadImplementation extends NecesidadServiceGrpc.Nec
         if (n.getAdjuntos() != null) {
             proto.addAllAdjuntos(n.getAdjuntos());
         }
+        return proto.build();
+    }
+
+    @Override
+    public void obtenerCategorias(CategoriasRequest request ,StreamObserver<CategoriasResponse> responseObserver){
+        try{
+            List<String> categorias = Arrays.stream(Categoria.values())
+                    .map(Enum::name)
+                    .toList();
+
+            CategoriasResponse response = CategoriasResponse.newBuilder()
+                    .addAllCategorias(categorias)
+                    .build();
+
+            responseObserver.onNext(response);
+            responseObserver.onCompleted();
+        }catch (Exception e) {
+            e.printStackTrace();
+            responseObserver.onNext(CategoriasResponse.newBuilder().build());
+            responseObserver.onCompleted();
+        }
+    }
+
+    @Override
+    public void obtenerSubcategorias(SubcategoriasRequest request ,StreamObserver<SubcategoriasResponse> responseObserver){
+        try{
+            List<Subcategoria> subcategorias = subcategoriaRepo.findByCategoria(request.getNombre());
+            SubcategoriasResponse.Builder builder = SubcategoriasResponse.newBuilder();
+            for (Subcategoria s : subcategorias) {
+                builder.addSubcategorias(toProto(s));
+            }
+
+            responseObserver.onNext(builder.build());
+            responseObserver.onCompleted();
+
+        }catch (Exception e) {
+            e.printStackTrace();
+            responseObserver.onNext(SubcategoriasResponse.newBuilder().build());
+            responseObserver.onCompleted();
+        }
+    }
+
+    private SubcategoriaProto toProto(Subcategoria s) {
+        SubcategoriaProto.Builder proto = SubcategoriaProto.newBuilder()
+                .setNombre(s.getDescripcion())
+                .setUnidad(s.getUnidad().name());
         return proto.build();
     }
 

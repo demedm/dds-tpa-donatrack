@@ -9,6 +9,9 @@ service NecesidadService {
   rpc ListarNecesidadesPorEntidad (EntidadIdRequest) returns (ListaNecesidadesResponse);
   rpc ObtenerNecesidadDetalle (NecesidadIdRequest) returns (NecesidadDetailResponse);
   rpc AgregarAdjunto (AgregarAdjuntoRequest) returns (OperacionNecesidadResponse);
+  rpc ObtenerCategorias (CategoriasRequest) returns (CategoriasResponse);
+  rpc ObtenerSubcategorias (SubcategoriasRequest) returns (SubcategoriasResponse);
+
 }
 
 message CrearNecesidadRequest {
@@ -76,4 +79,27 @@ message NecesidadDetailResponse {
 message AgregarAdjuntoRequest {
   int64 necesidad_id = 1;
   string url = 2;
+}
+
+message Categorias{
+  string nombre = 1;
+}
+
+message CategoriasResponse{
+  repeated string categorias = 1;
+}
+
+message CategoriasRequest {}
+
+message SubcategoriasRequest{
+  string nombre = 1;
+}
+
+
+message SubcategoriaProto{
+  string nombre = 1;
+  string unidad = 2;
+}
+message SubcategoriasResponse {
+  repeated SubcategoriaProto subcategorias = 1;
 }

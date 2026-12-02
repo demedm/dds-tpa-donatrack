@@ -28,12 +28,45 @@ import org.mindrot.jbcrypt.BCrypt;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 
 public class Bootstrap {
 	private static Long comedorId;
+
+	private record ItemCatalogo(Categoria categoria,String nombre, UnidadMedida unidad){};
+
+	private static Map<String, Subcategoria> cargarCatalogo(WithSimplePersistenceUnit p) {
+		List<ItemCatalogo> items = List.of(
+				new ItemCatalogo(Categoria.ALIMENTOS_PERECEDEROS, "CARNES", UnidadMedida.KILOGRAMOS),
+				new ItemCatalogo(Categoria.ALIMENTOS_PERECEDEROS, "YOGURES", UnidadMedida.KILOGRAMOS),
+				new ItemCatalogo(Categoria.ALIMENTOS_PERECEDEROS, "FRUTAS", UnidadMedida.KILOGRAMOS),
+				new ItemCatalogo(Categoria.ALIMENTOS_PERECEDEROS, "QUESOS", UnidadMedida.KILOGRAMOS),
+				new ItemCatalogo(Categoria.ALIMENTOS_PERECEDEROS, "VERDURAS", UnidadMedida.KILOGRAMOS),
+				new ItemCatalogo(Categoria.ALIMENTOS_NO_PERECEDEROS, "FIDEOS SECOS", UnidadMedida.KILOGRAMOS),
+				new ItemCatalogo(Categoria.ALIMENTOS_NO_PERECEDEROS, "ARROZ", UnidadMedida.KILOGRAMOS),
+				new ItemCatalogo(Categoria.ALIMENTOS_NO_PERECEDEROS, "ACEITE VEGETAL", UnidadMedida.LITROS),
+				new ItemCatalogo(Categoria.ALIMENTOS_NO_PERECEDEROS, "LEGUMBRES SECAS", UnidadMedida.KILOGRAMOS),
+				new ItemCatalogo(Categoria.VESTIMENTA, "CAMPERAS DE ABRIGO", UnidadMedida.UNIDADES),
+				new ItemCatalogo(Categoria.VESTIMENTA, "PANTALONES", UnidadMedida.UNIDADES),
+				new ItemCatalogo(Categoria.VESTIMENTA, "ROPA INFANTIL", UnidadMedida.UNIDADES),
+				new ItemCatalogo(Categoria.MOBILIARIO, "SILLAS", UnidadMedida.UNIDADES),
+				new ItemCatalogo(Categoria.MOBILIARIO, "MESAS", UnidadMedida.UNIDADES),
+				new ItemCatalogo(Categoria.MOBILIARIO, "SILLONES", UnidadMedida.UNIDADES),
+				new ItemCatalogo(Categoria.MOBILIARIO, "CAMAS", UnidadMedida.UNIDADES),
+				new ItemCatalogo(Categoria.ELECTRODOMESTICOS, "HELADERAS", UnidadMedida.UNIDADES),
+				new ItemCatalogo(Categoria.ELECTRODOMESTICOS, "LICUADORAS", UnidadMedida.UNIDADES),
+				new ItemCatalogo(Categoria.ELECTRODOMESTICOS, "CONGELADORAS", UnidadMedida.UNIDADES),
+				new ItemCatalogo(Categoria.ELECTRODOMESTICOS, "TELEVISORES", UnidadMedida.UNIDADES)
+		);
+		Map<String, Subcategoria> porNombre = new HashMap<>();
+		for (ItemCatalogo i : items) {
+			Subcategoria s = new Subcategoria(i.categoria(), i.nombre(), i.unidad());
+			p.entityManager().persist(s);
+			porNombre.put(i.nombre(), s);
+		}
+		return porNombre;
+	}
+
 	public static void init() {
 
 		if (yaInicializado()) {
@@ -42,17 +75,18 @@ public class Bootstrap {
 		}
 		WithSimplePersistenceUnit persistence = new WithSimplePersistenceUnit() {};
 		persistence.withTransaction(Bootstrap::crearNecesidadesConNecesidades);
+		Map<String,Subcategoria> catalogo = cargarCatalogo(persistence);
 
 		// La donación necesita un donante ya guardado: lo registro y lo vuelvo a leer de la base
 		persistence.withTransaction( () ->
 			donadores().forEach(DonanteRepository.Instance::registrarDonante));
 
 		Persona maria = DonanteRepository.Instance.buscarPorEmail("mariaa@gmail.com").orElseThrow();
-		donaciones(maria);
+		donaciones(maria,catalogo);
 
 		List<Usuario> listaUsuarios = usuarios();
-		UsuariosRepositorio.Instance.registrarUsuarioDeDonante(listaUsuarios.get(1), maria);
-		UsuariosRepositorio.Instance.registrarUsuarioDeAdmin(listaUsuarios.get(0));
+		//UsuariosRepositorio.Instance.registrarUsuarioDeDonante(listaUsuarios.get(1), maria);
+		//UsuariosRepositorio.Instance.registrarUsuarioDeAdmin(listaUsuarios.get(0));
 
 		UsuariosRepositorio.Instance.withTransaction(() -> {
 			Usuario userComedor = listaUsuarios.get(2);
@@ -72,12 +106,10 @@ public class Bootstrap {
 		return List.of(usuario1, usuario2,usuario3);
 	}
 
-	private static List<Donacion> donaciones(Persona donante) {
-		// Subcategorías del catálogo: Bien no las guarda en cascada, así que se persisten antes
-		Subcategoria subcatArroz = new Subcategoria(Categoria.ALIMENTOS, "ARROZ", UnidadMedida.UNIDADES);
-		Subcategoria subcatFideos = new Subcategoria(Categoria.ALIMENTOS, "FIDEOS", UnidadMedida.UNIDADES);
-
+	private static List<Donacion> donaciones(Persona donante, Map<String, Subcategoria> catalogo) {
 		WithSimplePersistenceUnit persistencia = new WithSimplePersistenceUnit() {};
+		Subcategoria subcatArroz = catalogo.get("ARROZ");
+		Subcategoria subcatFideos = catalogo.get("FIDEOS SECOS");
 
 		Donacion donacion = persistencia.withTransaction(() -> {
 			persistencia.entityManager().persist(subcatArroz);

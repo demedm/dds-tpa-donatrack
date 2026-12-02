@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.clients.GrpcClientImplementation;
 
 import ar.edu.utn.frba.dds.dto.NecesidadDto;
 import ar.edu.utn.frba.dds.dto.PeticionDto;
+import ar.edu.utn.frba.dds.dto.SubcategoriaDTO;
 import ar.edu.utn.frba.dds.grpc.*;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
@@ -90,6 +91,30 @@ public class GrpcClientNecesidadImplementation {
         }
         return null;
     }
+
+    public List<String> obtenerCategorias(){
+        try{
+            CategoriasResponse response = stub.obtenerCategorias(CategoriasRequest.newBuilder().build());
+        return response.getCategoriasList();
+        }catch (Exception e) {
+            System.err.println("Fallo conexión gRPC obtener categorias: " + e.getMessage());
+            return Collections.emptyList();
+        }
+    }
+
+    public List<SubcategoriaDTO> obtenerSubcategorias(){
+        try{
+            SubcategoriasResponse response = stub.obtenerSubcategorias(SubcategoriasRequest.newBuilder().build());
+
+            return response.getSubcategoriasList().stream()
+                    .map(proto -> new SubcategoriaDTO(proto.getNombre(), proto.getUnidad()))
+                    .collect(Collectors.toList());
+        }catch (Exception e) {
+            System.err.println("Fallo conexión gRPC obtener subcategorias: " + e.getMessage());
+            return Collections.emptyList();
+        }
+    }
+
     public boolean agregarAdjunto(Long necesidadId, String url) {
         try {
             AgregarAdjuntoRequest request = AgregarAdjuntoRequest.newBuilder()
