@@ -48,6 +48,7 @@ public class Router {
     app.get("/registro/entidad", session::mostrarRegistroEntidad);
     app.post("/registro/entidad", session::registrarEntidad);
 
+
     app.get("/logout", session::logout);
 
     app.get("/mapa", donacionController::mostrarUbicacionDonaciones);
