@@ -30,7 +30,7 @@ public class RegistroDonanteTest {
         new Identificacion(TipoDocumento.DNI, "12345678"),
         new Telefono("1122334455"),
         30,
-        Genero.MUJER,
+        Genero.FEMENINO,
         "Calle Falsa 123"
     );
 
@@ -47,7 +47,7 @@ public class RegistroDonanteTest {
         new Identificacion(TipoDocumento.DNI, "12345678"),
         new Telefono("1122334455"),
         30,
-        Genero.MUJER,
+        Genero.FEMENINO,
         "Calle Falsa 123"
     );
 
@@ -57,7 +57,7 @@ public class RegistroDonanteTest {
         new Identificacion(TipoDocumento.DNI, "12345678"),
         new Telefono("1122334455"),
         30,
-        Genero.MUJER,
+        Genero.FEMENINO,
         "Calle Falsa 123"
     );
 
@@ -75,7 +75,7 @@ public class RegistroDonanteTest {
         new Identificacion(TipoDocumento.DNI, "12345678"),
         new Telefono("1122334455"),
         30,
-        Genero.MUJER,
+        Genero.FEMENINO,
         "Calle Falsa 123"
     );
 
@@ -85,7 +85,7 @@ public class RegistroDonanteTest {
         new Identificacion(TipoDocumento.DNI, "12345678"),
         new Telefono("1122334455"),
         30,
-        Genero.MUJER,
+        Genero.FEMENINO,
         "Calle Falsa 123"
     );
 
