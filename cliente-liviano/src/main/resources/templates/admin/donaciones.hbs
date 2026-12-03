@@ -146,9 +146,13 @@
 
                     <div class="caja-resultados">
                         {{#if resultados}}
-                            {{#unless huboCoincidencias}}
+                            {{#if huboCoincidencias}}
+                                <p class="nota">
+                                    Estas entidades aparecen en los dos algoritmos.
+                                </p>
+                            {{else}}
                                 <p class="vacio"> Ningun algoritmo coincidio: se muestran todas las entidades propuestas</p>
-                            {{/unless}}
+                            {{/if}}
                         <div class="tabla-scroll">
                             <table class="tabla">
                                 <thead>
@@ -156,7 +160,8 @@
                                     <th class="col-check">#</th>
                                     <th>Entidad</th>
                                     <th>Tipo</th>
-                                    <th>Direccion</th>
+                                    <th>Necesita</th>
+                                    <th>Recibidas (3 meses)</th>
                                     <th><span class="sr-only"> Asignar</span></th>
                                 </tr>
                                 </thead>
@@ -168,7 +173,8 @@
                                     <td>{{posicion}}.</td>
                                     <td>{{razonSocial}}</td>
                                     <td>{{tipo}}</td>
-                                    <td>{{direccion}}</td>
+                                    <td>{{necesita}}</td>
+                                    <td>{{recibidas}}</td>
                                     <td>
                                         <form action="/admin/donaciones/{{../seleccion.id}}/asignacion" method="post">
                                             <input type="hidden" value="{{id}}" name="entidadId">
@@ -204,7 +210,8 @@
                                     <th class="col-check">#</th>
                                     <th>Entidad</th>
                                     <th>Tipo</th>
-                                    <th>Direccion</th>
+                                    <th>Necesita</th>
+                                    <th>Recibidas (3 meses)</th>
                                 </tr>
                                 </thead>
                                 <tbody>
@@ -213,7 +220,8 @@
                                         <td>{{posicion}}.</td>
                                         <td>{{razonSocial}}</td>
                                         <td>{{tipo}}</td>
-                                        <td>{{direccion}}</td>
+                                        <td>{{necesita}}</td>
+                                        <td>{{recibidas}}</td>
                                     </tr>
                                 {{/each}}
                                 </tbody>

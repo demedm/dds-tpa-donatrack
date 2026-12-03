@@ -18,6 +18,7 @@ import io.javalin.http.Context;
 import io.javalin.http.UploadedFile;
 import org.jetbrains.annotations.NotNull;
 
+import java.math.BigDecimal;
 import java.net.URLEncoder;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
@@ -342,7 +343,7 @@ public class AdminController {
 
       for(Map.Entry<String,List<EntidadDTO>> entrada: ranking.getPorAlgoritmo().entrySet()){
         Map<String,Object> algoritmo = new HashMap<>();
-        algoritmo.put("nombre",entrada.getKey());
+        algoritmo.put("nombre", "SUBATENDIDOS".equals(entrada.getKey()) ? "Sub-atendidos" : "Compatibilidad");
         algoritmo.put("panel", "panel-alg-" + i);
         algoritmo.put("entidades", conPosicion(entrada.getValue()));
         algoritmos.add(algoritmo);
@@ -365,6 +366,13 @@ public class AdminController {
       m.put("razonSocial", e.getRazonSocial());
       m.put("tipo", Formato.texto(e.getTipo()));
       m.put("direccion", e.getDireccion());
+
+      boolean necesita = e.getNecesita() != null && !e.getNecesita().isBlank() && ! "0".equals(e.getNecesita());
+
+      m.put("necesita",necesita ? Formato.cantidad(new BigDecimal(e.getNecesita()), e.getUnidad()) : "No lo pidio");
+
+      m.put("recibidas",e.getDonacionesTrimestre());
+
       lista.add(m);
     }
     return lista;

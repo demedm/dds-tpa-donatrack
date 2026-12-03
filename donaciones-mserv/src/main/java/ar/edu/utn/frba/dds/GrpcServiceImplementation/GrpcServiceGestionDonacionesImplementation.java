@@ -17,6 +17,7 @@ import ar.edu.utn.frba.dds.grpc.ResultadoOperacion;
 import ar.edu.utn.frba.dds.grpc.GestionDonacionesServiceGrpc;
 import ar.edu.utn.frba.dds.grpc.SegmentadaIdRequest;
 import ar.edu.utn.frba.dds.grpc.SegmentadaProto;
+import ar.edu.utn.frba.dds.model.Asignacion.AlgoritmoSubatendidos;
 import ar.edu.utn.frba.dds.model.Bienes.Bien;
 import ar.edu.utn.frba.dds.model.Bienes.Categoria;
 import ar.edu.utn.frba.dds.model.Bienes.EstadoUso;
@@ -195,7 +196,7 @@ public class GrpcServiceGestionDonacionesImplementation
                 .setHuboCoincidencias(ranking.huboCoincidencias);
 
             for (EntidadDTO entidad : ranking.propuestas){
-                respuesta.addPropuestas(toProto(entidad));
+                respuesta.addPropuestas(conMotivo(entidad,segmentada));
             }
 
             for(Map.Entry<String, List<EntidadDTO>> algoritmo : ranking.porAlgoritmo.entrySet()){
@@ -203,7 +204,7 @@ public class GrpcServiceGestionDonacionesImplementation
                     ListaEntidades.newBuilder();
 
                 for(EntidadDTO entidad : algoritmo.getValue()){
-                    lista.addEntidades(toProto(entidad));
+                    lista.addEntidades(conMotivo(entidad,segmentada));
                 }
                 respuesta.putPorAlgoritmo(texto(algoritmo.getKey()), lista.build());
             }
@@ -466,6 +467,20 @@ public class GrpcServiceGestionDonacionesImplementation
         responseObserver.onCompleted();
     }
 
+    private EntidadProto conMotivo(EntidadDTO dto, DonacionSegmentada segmentada){
+
+        EntidadBeneficiaria entidad = entidadRepo.obtenerPorId(dto.id);
+
+        return toProto(dto).toBuilder()
+            .setNecesita(entidad.faltanteDe(segmentada.getSubcategoria().getDescripcion())
+                .stripTrailingZeros().toPlainString())
+            .setUnidad(segmentada.getSubcategoria().getUnidad().name())
+            .setDonacionesTrimestre((int) new AlgoritmoSubatendidos().cantidadDonaciones(entidad))
+            .build();
+
+    }
+
+
     private EntidadProto toProto(EntidadDTO entidad){
         EntidadProto.Builder proto = EntidadProto.newBuilder()
             .setRazonSocial(texto(entidad.razonSocial))
@@ -579,5 +594,7 @@ public class GrpcServiceGestionDonacionesImplementation
             WithSimplePersistenceUnit.dispose();
         }
     }
+
+
 
 }
