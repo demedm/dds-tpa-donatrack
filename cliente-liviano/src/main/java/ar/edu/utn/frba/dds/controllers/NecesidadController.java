@@ -1,17 +1,13 @@
 package ar.edu.utn.frba.dds.controllers;
 
 import ar.edu.utn.frba.dds.clients.GrpcClientImplementation.GrpcClientNecesidadImplementation;
-import ar.edu.utn.frba.dds.dto.NecesidadDto;
-import ar.edu.utn.frba.dds.dto.UsuarioLogueado;
+import ar.edu.utn.frba.dds.dto.*;
 import io.grpc.StatusRuntimeException;
 import io.javalin.http.BadRequestResponse;
 import io.javalin.http.Context;
 import io.javalin.http.NotFoundResponse;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class NecesidadController {
 
@@ -53,48 +49,6 @@ public class NecesidadController {
     ctx.render("beneficiarios/necesidades/necesidades.hbs", model);
   }
 
-  public void crear(Context ctx) {
-    UsuarioLogueado usuarioLogueado = ctx.attribute("usuarioLogueado");
-
-    if (usuarioLogueado == null) {
-      ctx.redirect("/login");
-      return;
-    }
-
-    Long entidadId = usuarioLogueado.getId();
-    String descripcion = ctx.formParam("descripcion");
-    String tipo = ctx.formParam("tipo");
-    String diasStr = ctx.formParam("diasRecurrencia");
-    Integer diasRecurrencia = (diasStr != null && !diasStr.isBlank()) ? Integer.parseInt(diasStr) : null;
-
-    Long nuevaNecesidadId = grpcNecesidadClient.crearNecesidad(entidadId, descripcion, tipo, diasRecurrencia);
-
-    if (nuevaNecesidadId != null) {
-      ctx.redirect("/necesidades/" + nuevaNecesidadId);
-    } else {
-      ctx.redirect("/necesidades");
-    }
-  }
-
-  public void agregarPeticion(Context ctx) {
-    UsuarioLogueado usuarioLogueado = ctx.attribute("usuarioLogueado");
-    if (usuarioLogueado == null) {
-      ctx.redirect("/login");
-      return;
-    }
-
-    Long necesidadId = Long.parseLong(ctx.pathParam("id"));
-    String subclase = ctx.formParam("subclase");
-    String cantidadString = ctx.formParam("cantidadRequerida");
-    Double cantidadRequerida = (cantidadString != null && !cantidadString.isBlank())
-            ? Double.parseDouble(cantidadString)
-            : 0.0;
-
-    grpcNecesidadClient.agregarPeticion(necesidadId, subclase, cantidadRequerida);
-
-    ctx.redirect("/necesidades/" + necesidadId);
-  }
-
   public void showNecesidad(Context ctx) {
     UsuarioLogueado usuarioLogueado = ctx.attribute("usuarioLogueado");
     if (usuarioLogueado == null) {
@@ -124,6 +78,103 @@ public class NecesidadController {
     model.put("necesidad", necesidad);
 
     ctx.render("beneficiarios/necesidades/necesidadDetalle.hbs", model);
+  }
+
+  //Crear la necesidadd
+  public void mostrarFormularioCrear(Context ctx) {
+    ctx.sessionAttribute("borrador_peticiones", new ArrayList<PeticionBorradorDTO>());
+    ctx.sessionAttribute("borrador_desc", "");
+    ctx.sessionAttribute("borrador_dias", "");
+    renderizarFormulario(ctx, null);
+  }
+
+  public void filtrarCategoria(Context ctx) {
+    guardarCamposGeneralesEnSesion(ctx);
+    String categoria = ctx.formParam("categoriaSeleccionada");
+    renderizarFormulario(ctx, categoria);
+  }
+
+  public void agregarItemBorrador(Context ctx){
+    guardarCamposGeneralesEnSesion(ctx);
+    String subclase =  ctx.formParam("subclase");
+    String cantStr = ctx.formParam("cantidadRequerida");
+    if (subclase != null && cantStr != null && !cantStr.isBlank()){
+      List <PeticionBorradorDTO> lista = ctx.sessionAttribute("borrador_peticiones");
+      if (lista == null) lista = new ArrayList<>();
+      lista.add(new PeticionBorradorDTO(subclase, Double.parseDouble(cantStr)));
+      ctx.sessionAttribute("borrador_peticiones",lista);
+    }
+    renderizarFormulario(ctx,null);
+  }
+
+  public void quitarItemBorrador(Context ctx){
+    guardarCamposGeneralesEnSesion(ctx);
+    int index = Integer.parseInt(ctx.pathParam("index"));
+    List <PeticionBorradorDTO> lista = ctx.sessionAttribute("borrador_peticiones");
+    if (lista != null && index >=0 &&index <lista.size()){
+      lista.remove(index);
+    }
+    renderizarFormulario(ctx,null);
+  }
+
+  public void crearNecesidadConPeticiones(Context ctx) {
+    UsuarioLogueado usuarioLogueado = ctx.attribute("usuarioLogueado");
+
+    if (usuarioLogueado == null) {
+      ctx.redirect("/login");
+      return;
+    }
+
+    Long entidadId = usuarioLogueado.getId();
+    String descripcion = ctx.formParam("descripcion");
+    String diasStr = ctx.formParam("diasRecurrencia");
+    Integer diasRecurrencia = (diasStr != null && !diasStr.isBlank()) ? Integer.parseInt(diasStr) : null;
+    String tipo = (diasRecurrencia != null && diasRecurrencia > 0) ? "RECURRENTE" : "NORMAL";
+    List<PeticionBorradorDTO> peticiones = ctx.sessionAttribute("borrador_peticiones");
+    if (peticiones == null || peticiones.isEmpty()){
+      guardarCamposGeneralesEnSesion(ctx);
+      renderizarFormulario(ctx,null);
+      return;
+    }
+
+    Long necesidadId = grpcNecesidadClient.crearNecesidad(entidadId,descripcion,tipo,diasRecurrencia);
+    if (necesidadId != null){
+      for (PeticionBorradorDTO p:peticiones){
+        grpcNecesidadClient.agregarPeticion(necesidadId,p.getSubclase(),p.getCantidad());
+      }
+      ctx.consumeSessionAttribute("borrador_peticiones");
+      ctx.consumeSessionAttribute("borrador_desc");
+      ctx.consumeSessionAttribute("borrador_dias");
+      ctx.redirect("/necesidades/" + necesidadId);
+    }
+  }
+
+  public void guardarCamposGeneralesEnSesion(Context ctx) {
+    String desc = ctx.formParam("descripcion");
+    if (desc != null) {
+      ctx.sessionAttribute("borrador_desc", desc);
+    }
+    String dias = ctx.formParam("diasRecurrencia");
+    if (dias != null) {
+      ctx.sessionAttribute("borrador_dias", dias);
+    }
+  }
+
+  public void renderizarFormulario(Context ctx, String categoriaElegida){
+    Map <String,Object> model = new HashMap<>();
+    model.put("categorias",grpcNecesidadClient.obtenerCategorias());
+    model.put("borradorDescripcion",ctx.sessionAttribute("borrador_desc"));
+    String diasGuardados = ctx.sessionAttribute("borrador_dias");
+    model.put("es7", "7".equals(diasGuardados));
+    model.put("es15", "15".equals(diasGuardados));
+    model.put("es30", "30".equals(diasGuardados));
+    model.put("es60", "60".equals(diasGuardados));
+    model.put("peticionesBorrador",ctx.sessionAttribute("borrador_peticiones"));
+    if (categoriaElegida != null && !categoriaElegida.isBlank()){
+      model.put("categoriaActual", categoriaElegida);
+      model.put("subcategorias", grpcNecesidadClient.obtenerSubcategorias(categoriaElegida));
+    }
+    ctx.render("beneficiarios/necesidades/creacion-necesidades.hbs", model);
   }
 
   public void subirAdjunto(Context ctx) {

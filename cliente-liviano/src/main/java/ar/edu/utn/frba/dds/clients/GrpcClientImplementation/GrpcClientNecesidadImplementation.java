@@ -102,9 +102,11 @@ public class GrpcClientNecesidadImplementation {
         }
     }
 
-    public List<SubcategoriaDTO> obtenerSubcategorias(){
+    public List<SubcategoriaDTO> obtenerSubcategorias(String categoria){
         try{
-            SubcategoriasResponse response = stub.obtenerSubcategorias(SubcategoriasRequest.newBuilder().build());
+            SubcategoriasResponse response = stub.obtenerSubcategorias(SubcategoriasRequest.newBuilder()
+                    .setNombre(categoria != null ? categoria : "")
+                    .build());
 
             return response.getSubcategoriasList().stream()
                     .map(proto -> new SubcategoriaDTO(proto.getNombre(), proto.getUnidad()))
