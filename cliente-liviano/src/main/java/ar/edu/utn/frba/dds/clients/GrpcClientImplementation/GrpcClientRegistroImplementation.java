@@ -22,27 +22,47 @@ public class GrpcClientRegistroImplementation {
     this.stub = RegistroServiceGrpc.newBlockingStub(channel);
   }
 
-  public RegistroResponse registrarPersona(String tipoPersona, String nombre, String mail,
-                                           String telefono, String medioPreferido, String password) {
+  public RegistroResponse registrarPersona(
+          String tipoPersona,
+          String razonSocial,
+          String dni,
+          String mail,
+          String telefono,
+          String medioPreferido,
+          String password,
+          String fechaNacimiento,
+          String nombre,
+          String apellido,
+          String genero,
+          String direccion) {
+
+    String identificador = "JURIDICA".equalsIgnoreCase(tipoPersona) ? razonSocial : nombre;
+
     return stub.registrarPersona(
             RegistroPersonaRequest.newBuilder()
                     .setTipoPersona(tipoPersona)
-                    .setNombreIdentificador(nombre)
+                    .setNombreIdentificador(identificador)
                     .setMailDonante(mail)
                     .setTelefonoDonante(telefono)
                     .setMedioPreferido(medioPreferido)
                     .setPassword(BCrypt.hashpw(password, BCrypt.gensalt()))
+                    .setNombre(nombre)
+                    .setApellido(apellido)
+                    .setEdad(fechaNacimiento)
+                    .setGenero(genero)
+                    .setDireccion(direccion)
+                    .setDni(dni)
                     .build());
   }
-
   public RegistroResponse registrarEntidad(String razonSocial, String direccion, String mail,
-                                           String telefono, String password) {
+                                           String telefono, String tipo,String password) {
     return stub.registrarEntidad(
             RegistroBeneficiariaRequest.newBuilder()
                     .setRazonSocial(razonSocial)
                     .setDireccion(direccion)
                     .setMailContacto(mail)
                     .setTelefonoBeneficiario(telefono)
+                    .setTipo(tipo)
                     .setPassword(BCrypt.hashpw(password, BCrypt.gensalt()))
                     .build());
   }

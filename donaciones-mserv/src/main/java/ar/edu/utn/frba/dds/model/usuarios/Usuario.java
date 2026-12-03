@@ -18,8 +18,11 @@ public class Usuario {
   @Column(nullable = false, unique = true)
   private String email;
 
-  @Column(name = "password_hash", nullable = false)
+  @Column(name = "password_hash")
   private String hashPassword;
+
+  @Column(name = "debeCambiar")
+  private boolean debeCambiarContrasenia = true;
 
   @Enumerated(EnumType.STRING)
   @Column(nullable = false)
@@ -36,6 +39,8 @@ public class Usuario {
   public String getEmail() {
     return email;
   }
+
+  public Boolean getDebeCambiar(){return debeCambiarContrasenia;}
 
   public String getHashPassword() {
     return hashPassword;
