@@ -71,6 +71,7 @@ public class Bootstrap {
 
 		if (yaInicializado()) {
 			System.out.println("Bootstrap ya creado, entonces pasaa");
+			asegurarUsuariosDePrueba();
 			return;
 		}
 		WithSimplePersistenceUnit persistence = new WithSimplePersistenceUnit() {};
@@ -85,8 +86,10 @@ public class Bootstrap {
 		donaciones(maria,catalogo);
 
 		List<Usuario> listaUsuarios = usuarios();
-		//UsuariosRepositorio.Instance.registrarUsuarioDeDonante(listaUsuarios.get(1), maria);
-		//UsuariosRepositorio.Instance.registrarUsuarioDeAdmin(listaUsuarios.get(0));
+		registrarSinCortar("donante de prueba",
+			() -> UsuariosRepositorio.Instance.registrarUsuarioDeDonante(listaUsuarios.get(1), maria));
+		registrarSinCortar("administrador de prueba",
+			() -> UsuariosRepositorio.Instance.registrarUsuarioDeAdmin(listaUsuarios.get(0)));
 
 		UsuariosRepositorio.Instance.withTransaction(() -> {
 			Usuario userComedor = listaUsuarios.get(2);
@@ -183,11 +186,43 @@ public class Bootstrap {
 
     }
 	private static boolean yaInicializado() {
+		return existeUsuario("comedor@email.com");
+	}
+
+	private static boolean existeUsuario(String email) {
 		try {
-			UsuariosRepositorio.Instance.buscarXmail("comedor@email.com");
+			UsuariosRepositorio.Instance.buscarXmail(email);
 			return true;
 		} catch (UsuarioNotFoundException e) {
 			return false;
+		}
+	}
+
+	// Si la base ya estaba cargada, igual me aseguro de que existan el admin y el donante de prueba
+	private static void asegurarUsuariosDePrueba() {
+		List<Usuario> listaUsuarios = usuarios();
+		Usuario admin = listaUsuarios.get(0);
+		Usuario usuarioDonante = listaUsuarios.get(1);
+
+		if (!existeUsuario(admin.getEmail())) {
+			registrarSinCortar("administrador de prueba",
+				() -> UsuariosRepositorio.Instance.registrarUsuarioDeAdmin(admin));
+		}
+		if (!existeUsuario(usuarioDonante.getEmail())) {
+			DonanteRepository.Instance.buscarPorEmail("mariaa@gmail.com")
+				.ifPresent(maria -> registrarSinCortar("donante de prueba",
+					() -> UsuariosRepositorio.Instance.registrarUsuarioDeDonante(usuarioDonante, maria)));
+		}
+	}
+
+	// El admin se registra también en logística (puerto 9091): si ese servicio no está levantado
+	// falla. No quiero que eso corte el arranque ni deje la carga a medias, solo aviso.
+	private static void registrarSinCortar(String descripcion, Runnable registro) {
+		try {
+			registro.run();
+		} catch (RuntimeException e) {
+			System.err.println("No se pudo crear el " + descripcion + ": " + e.getMessage()
+				+ " (¿está corriendo logística en el puerto 9091? Reiniciá donaciones cuando lo esté)");
 		}
 	}
 }
