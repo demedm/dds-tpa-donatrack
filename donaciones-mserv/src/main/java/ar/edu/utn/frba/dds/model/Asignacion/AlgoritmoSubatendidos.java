@@ -9,7 +9,7 @@ import java.util.List;
 
 public class AlgoritmoSubatendidos implements AlgoritmoAsignacion {
 
-  int maximo_resultado=10;
+  private static final int MAXIMO_ENTIDADES = 10;
 
   @Override
   public String nombre() {
@@ -20,8 +20,9 @@ public class AlgoritmoSubatendidos implements AlgoritmoAsignacion {
   public List<EntidadBeneficiaria> obtenerRanking(DonacionSegmentada donacion, List<EntidadBeneficiaria> entidades) {
 
     return entidades.stream()
-        .sorted(Comparator.comparingLong(this::cantidadDonaciones))
-        .limit(maximo_resultado)
+        .sorted(Comparator.comparingLong(this::cantidadDonaciones)
+            .thenComparing(EntidadBeneficiaria::getId, Comparator.nullsLast(Comparator.naturalOrder())))
+        .limit(MAXIMO_ENTIDADES)
         .toList();
   }
 

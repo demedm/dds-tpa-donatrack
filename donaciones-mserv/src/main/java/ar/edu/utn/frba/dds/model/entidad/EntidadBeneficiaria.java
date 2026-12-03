@@ -4,9 +4,12 @@ import ar.edu.utn.frba.dds.model.Donaciones.DonacionSegmentada;
 import ar.edu.utn.frba.dds.model.medioscontacto.Mail;
 import ar.edu.utn.frba.dds.model.medioscontacto.Telefono;
 import ar.edu.utn.frba.dds.model.necesidad.Necesidad;
+
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import ar.edu.utn.frba.dds.model.medioscontacto.MedioContacto;
+import ar.edu.utn.frba.dds.model.necesidad.Peticion;
 import ar.edu.utn.frba.dds.model.notificaciones.Destinatario;
 
 import javax.persistence.CascadeType;
@@ -132,6 +135,14 @@ public class EntidadBeneficiaria implements Destinatario{
 
   public List<Necesidad> getNecesidades() {
     return necesidades;
+  }
+
+  public BigDecimal faltanteDe(String subclase){
+    return getNecesidades().stream()
+        .flatMap(n -> n.getPeticiones().stream())
+        .filter(p -> p.getSubclase().equalsIgnoreCase(subclase))
+        .map(Peticion::faltante)
+        .reduce(BigDecimal.ZERO, BigDecimal::add);
   }
 
   @Override
