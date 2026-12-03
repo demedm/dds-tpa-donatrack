@@ -92,6 +92,12 @@ public class GrpcServiceRegistroImplementation extends RegistroServiceGrpc.Regis
 
       UsuariosRepositorio.Instance.registrarUsuarioDeDonante(usuario, donante);
 
+      try {
+        EventoNotificacionService.Instance.notificarBienvenida(donante);
+      } catch (Exception e) {
+        System.err.println("[Bienvenida] No se pudo notificar: " + e.getMessage());
+      }
+
       responder(responseObserver, true, "Registro exitoso.");
     } catch (MailAlreadyRegisteredException e) {
       responder(responseObserver, false, e.getMessage());
