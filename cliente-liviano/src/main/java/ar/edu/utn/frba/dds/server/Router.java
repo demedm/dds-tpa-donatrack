@@ -130,12 +130,9 @@ public class Router {
     app.post("/admin/donantes/importar", adminController::importarDonantesDesdeCsv);
 
     app.before("/donante/*", new RolMiddleware(Rol.DONANTE)::validarPermisos);
-    app.get("/donante/donaciones",donanteController::misDonaciones);
+    app.get("/usuario/donaciones",donacionController::verDonaciones);
     app.get("/usuario/mapa", donanteController::mostrarMapa);
     app.get("/donante/depositos", logisticaController::obtenerDepositos);
-
-    app.before("/donaciones-asignadas", new RolMiddleware(Rol.BENEFICIARIO)::validarPermisos);
-    app.get("/donaciones-asignadas",beneficiarioController::donacionesAsignadas);
 
     app.get("/usuario", ctx -> {
       var middle = new RolMiddleware(Rol.BENEFICIARIO);
