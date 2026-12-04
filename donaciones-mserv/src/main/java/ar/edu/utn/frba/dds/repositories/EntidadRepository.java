@@ -1,12 +1,14 @@
 package ar.edu.utn.frba.dds.repositories;
 
 import ar.edu.utn.frba.dds.model.entidad.EntidadBeneficiaria;
+import ar.edu.utn.frba.dds.model.necesidad.Necesidad;
 import io.github.flbulgarelli.jpa.extras.simple.WithSimplePersistenceUnit;
 
 import java.util.List;
 
 public class EntidadRepository implements WithSimplePersistenceUnit {
-  public static EntidadRepository Instance = new EntidadRepository();
+  public static final EntidadRepository Instance = new EntidadRepository();
+  private EntidadRepository() {}
 
   public void registrar(EntidadBeneficiaria entidad) {
     entityManager().persist(entidad);
@@ -49,4 +51,8 @@ public class EntidadRepository implements WithSimplePersistenceUnit {
     entityManager().remove(entidad);
     return true;
   }
+  public EntidadBeneficiaria actualizar(EntidadBeneficiaria entidad) {
+    return entityManager().merge(entidad);
+  }
+
 }

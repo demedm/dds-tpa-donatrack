@@ -65,7 +65,7 @@ public class EntidadDTO {
     }
 
     Telefono tel = telefono != null ? new Telefono(telefono) : null;
-    return new EntidadBeneficiaria(direccion, mailsContacto, razonSocial, tel);
+    return new EntidadBeneficiaria(direccion, mailsContacto, razonSocial, tel,tipo);
 
   }
 

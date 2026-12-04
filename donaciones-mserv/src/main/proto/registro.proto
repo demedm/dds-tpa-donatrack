@@ -25,10 +25,17 @@ message RegistroResponse {
 message RegistroPersonaRequest {
   string tipoPersona = 1;
   string nombreIdentificador = 2;
-  string mailDonante = 3;
-  string telefonoDonante = 4;
-  string medioPreferido = 5;
-  string password = 6;
+  string dni = 3;
+  string mailDonante = 4;
+  string telefonoDonante = 5;
+  string medioPreferido = 6;
+  string password = 7;
+  string edad = 8;
+  string nombre = 9;
+  string apellido = 10;
+  string genero = 11;
+  string direccion = 12;
+
 }
 
 message RegistroBeneficiariaRequest {
@@ -37,4 +44,5 @@ message RegistroBeneficiariaRequest {
   string mailContacto = 3;
   string telefonoBeneficiario = 4;
   string password = 5;
+  string tipo = 6;
 }

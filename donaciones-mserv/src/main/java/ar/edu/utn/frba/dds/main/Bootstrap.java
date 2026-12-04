@@ -154,8 +154,7 @@ public class Bootstrap {
 		// EntidadBeneficiaria comedor = new EntidadBeneficiaria(
 		//		"Av. Medrano 951", new ArrayList<>(), "Comedor Los Pibes", null, "COMEDOR");
 		EntidadBeneficiaria comedor = new EntidadBeneficiaria(
-				"Av. Medrano 951", new ArrayList<>(), "Comedor Los Pibes", null);
-		comedor.setTipo("COMEDOR");
+				"Av. Medrano 951", new ArrayList<>(), "Comedor Los Pibes", null,"Comedor");
 
 		Necesidad nec1 = new Necesidad();
 		nec1.setDescripcion("Comida para invierno");
@@ -170,8 +169,7 @@ public class Bootstrap {
 		comedorId = comedor.getId();
 
 		EntidadBeneficiaria hogar = new EntidadBeneficiaria(
-				"Mozart 2300", new ArrayList<>(), "Hogar San José", null);
-		hogar.setTipo("HOGAR");
+				"Mozart 2300", new ArrayList<>(), "Hogar San José", null,"Hogar");
 
 		Necesidad nec2 = new Necesidad();
 		nec2.setDescripcion("Medicinas semanales");

@@ -110,7 +110,8 @@ public class AuthController {
     return new EntidadBeneficiaria(request.getDireccion(),
         List.of(new Mail(request.getMailContacto())),
         request.getRazonSocial(),
-        new Telefono(request.getTelefonoBeneficiario())
+        new Telefono(request.getTelefonoBeneficiario()),
+            request.getTipo()
     );
   }
 

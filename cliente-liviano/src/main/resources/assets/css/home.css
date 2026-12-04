@@ -16,56 +16,73 @@ body:has(.hero) .header.header-scrolled {
     background-color: var(--color-primary);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
-.hero-botones { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
-
 /* ===== HERO ===== */
 .hero {
     position: relative;
-    min-height: 640px;
+    min-height: 85vh;
     display: flex;
     align-items: center;
-    padding: 9rem 11% 10rem;
-    background: url("/assets/images/istockphoto-1372606861-1024x1024.jpg") center / cover no-repeat;
-    color: var(--color-light);
-}
-
-/* Oscurece un poco la imagen para que se lea el texto */
-.hero::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.1) 60%);
+    padding: 6rem 6% 9rem;
+    background:
+            linear-gradient(90deg, rgba(15, 20, 15, 0.78) 0%, rgba(15, 20, 15, 0.45) 55%, rgba(15, 20, 15, 0.2) 100%),
+            url('/assets/images/istockphoto-1372606861-1024x1024.jpg') center/cover no-repeat;
 }
 
 .hero-contenido {
     position: relative;
-    max-width: 480px;
+    z-index: 2;
+    max-width: 580px;
+    color: #ffffff;
 }
 
 .hero-titulo {
+    font-size: 2.75rem;
+    line-height: 1.15;
+    margin-bottom: 1rem;
     font-family: var(--font-tittles);
-    font-size: 2.8rem;
-    font-weight: 400;
-    line-height: 1.1;
-    margin-bottom: 1.25rem;
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
 
 .hero-texto {
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.hero-botones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.boton-secundario {
+    display: inline-block;
+    padding: 0.9rem 1.6rem;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    letter-spacing: 0.5px;
+    text-decoration: none;
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    border: 2px solid #ffffff;
+    backdrop-filter: blur(4px);
+    transition: all 0.2s ease;
     font-family: var(--font-main);
-    font-size: 1.6rem;
-    line-height: 1.2;
-    margin-bottom: 2rem;
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.boton-secundario:hover {
+    background-color: #ffffff;
+    color: #1a2408;
 }
 
 .hero-onda {
     position: absolute;
-    bottom: -1px;
+    bottom: 0;
     left: 0;
     width: 100%;
-    height: 110px;
-    fill: var(--color-background);
+    height: 90px;
+    fill: var(--color-light-secondary);
 }
 
 /* ===== INTRO ===== */

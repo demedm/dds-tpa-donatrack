@@ -19,6 +19,7 @@ public class RegistroRequest {
   private String direccion;
   private String mailContacto;
   private String telefonoBeneficiario;
+  private String tipo;
 
   public RegistroRequest() {}
 
@@ -132,4 +133,6 @@ public class RegistroRequest {
   public void setTelefonoBeneficiario(String telefonoBeneficiario) {
     this.telefonoBeneficiario = telefonoBeneficiario;
   }
+
+  public String getTipo() {return this.tipo;}
 }

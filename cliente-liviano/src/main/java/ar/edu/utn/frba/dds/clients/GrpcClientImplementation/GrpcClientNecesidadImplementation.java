@@ -103,9 +103,19 @@ public class GrpcClientNecesidadImplementation extends DonacionClient {
         }
     }
 
-    public List<SubcategoriaDTO> obtenerSubcategorias(){
+    public AgregarMailResponse agregarMail (Long entidadId,String email){
+        return stub.agregarMail(
+                AgregarMailRequest.newBuilder()
+                        .setEntidadId(entidadId)
+                        .setEmail(email)
+                        .build());
+    }
+
+    public List<SubcategoriaDTO> obtenerSubcategorias(String categoria){
         try{
-            SubcategoriasResponse response = stub.obtenerSubcategorias(SubcategoriasRequest.newBuilder().build());
+            SubcategoriasResponse response = stub.obtenerSubcategorias(SubcategoriasRequest.newBuilder()
+                    .setNombre(categoria != null ? categoria : "")
+                    .build());
 
             return response.getSubcategoriasList().stream()
                     .map(proto -> new SubcategoriaDTO(proto.getNombre(), proto.getUnidad()))

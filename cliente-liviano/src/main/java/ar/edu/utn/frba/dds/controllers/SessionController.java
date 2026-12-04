@@ -15,8 +15,10 @@ import io.javalin.http.Context;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.http.HttpResponse;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 public class SessionController {
   public void show(Context context) {
@@ -116,26 +118,6 @@ public class SessionController {
       }
     }
 
-    /*
-    RegistroRequest request = new RegistroRequest(nombre, mail, password, rol);
-
-    // Datos adicionales según el rol
-    if ("DONANTE".equals(rol)) {
-
-      request.setTipoPersona(ctx.formParam("tipoPersona"));
-      request.setNombreIdentificador(ctx.formParam("nombreIdentificador"));
-      request.setMailDonante(ctx.formParam("mailDonante"));
-      request.setTelefonoDonante(ctx.formParam("telefonoDonante"));
-      request.setMedioPreferido(ctx.formParam("medioPreferido"));
-
-    } else if ("BENEFICIARIO".equals(rol)) {
-
-      request.setRazonSocial(ctx.formParam("razonSocial"));
-      request.setDireccion(ctx.formParam("direccion"));
-      request.setMailContacto(ctx.formParam("mailContacto"));
-      request.setTelefonoBeneficiario(ctx.formParam("telefonoBeneficiario"));
-    }
-    */
     try {
       //HttpResponse<String> response = new DonacionesHttpClient()
       //    .registrarUsuario(request);
@@ -156,8 +138,7 @@ public class SessionController {
       e.printStackTrace();
       modelo.put("error", "No fue posible comunicarse con el servidor.");
     }
-
-    // ctx.render("public/registro-donacion-persona.hbs", modelo);
+    ctx.redirect("/login?registro=exitoso");
   }
 
   public void validarAutenticacion(@NotNull Context ctx) {
@@ -191,21 +172,68 @@ public class SessionController {
   }
 
   public void registrarPersona(Context ctx) {
+
     String password = ctx.formParam("password");
     if (password == null || !password.equals(ctx.formParam("confirmarPassword"))) {
       ctx.render("public/registro-persona.hbs", Map.of("error", "Las contraseñas no coinciden."));
       return;
     }
+
+    String personeria = ctx.formParam("personeria");
+    boolean esJuridica = "juridica".equalsIgnoreCase(personeria);
+
+    String tipoPersona = esJuridica ? "JURIDICA" : "FISICA";
+
+    //Uso para que si no tenga, no deje null, proto no acepta null
+    String genero = Objects.requireNonNullElse(ctx.formParam("genero"), "");
+    String razonSocial = Objects.requireNonNullElse(ctx.formParam("razonSocial"), "");
+    String nombre = Objects.requireNonNullElse(ctx.formParam("nombre"), "");
+    String apellido = Objects.requireNonNullElse(ctx.formParam("apellido"), "");
+    String email = Objects.requireNonNullElse(ctx.formParam("email"), "");
+    String telefono = Objects.requireNonNullElse(ctx.formParam("telefono"), "");
+    String medioPreferido = Objects.requireNonNullElse(ctx.formParam("medioPreferido"), "EMAIL");
+    String fechaNacimiento = "";
+    String direccion = Objects.requireNonNullElse(ctx.formParam("direccion"), "");
+    String dni = Objects.requireNonNullElse(ctx.formParam("dni"), "");
+
+    if (!esJuridica) {
+      String fechaNacStr = ctx.formParam("fechaNacimiento");
+      try {
+        LocalDate fecha = LocalDate.parse(fechaNacStr); // Verifica que exista en el calendario
+        if (fecha.isAfter(LocalDate.now())) {
+          ctx.render("public/registro-persona.hbs", Map.of("error", "La fecha de nacimiento no puede ser futura."));
+          return;
+        }
+        fechaNacimiento = fecha.toString(); // Queda como "2000-05-14"
+      } catch (Exception e) {
+        ctx.render("public/registro-persona.hbs", Map.of("error", "Fecha de nacimiento inválida."));
+        return;
+      }
+    }
+    if (faltaAlguno(email, password, medioPreferido, dni, direccion, telefono)
+            || (esJuridica && razonSocial.isBlank())
+            || (!esJuridica && faltaAlguno(nombre, apellido, fechaNacimiento))) {
+      ctx.render("public/registro-persona.hbs", Map.of("error", "Completá todos los campos obligatorios."));
+      return;
+    }
     try {
       RegistroResponse response = new GrpcClientRegistroImplementation().registrarPersona(
-              ctx.formParam("tipoPersona"),
-              ctx.formParam("nombreIdentificador"),
-              ctx.formParam("email"),
-              ctx.formParam("telefono"),
-              ctx.formParam("medioPreferido"),
-              password);
+              tipoPersona,
+              razonSocial,
+              dni,
+              email,
+              telefono,
+              medioPreferido,
+              password,
+              fechaNacimiento,
+              nombre,
+              apellido,
+              genero,
+              direccion
+      );
 
       if (response.getExito()) {
+
         ctx.redirect("/login?registro=exitoso");
         return;
       }
@@ -220,7 +248,7 @@ public class SessionController {
   public void registrarEntidad(Context ctx) {
     String password = ctx.formParam("password");
     if (password == null || !password.equals(ctx.formParam("confirmarPassword"))) {
-      ctx.render("public/registro-entidad.hbs", Map.of("error", "Las contraseñas no coinciden."));
+      ctx.render("public/registro-persona.hbs", Map.of("error", "Las contraseñas no coinciden."));
       return;
     }
     try {
@@ -229,6 +257,7 @@ public class SessionController {
               ctx.formParam("direccion"),
               ctx.formParam("email"),
               ctx.formParam("telefono"),
+              ctx.formParam("tipo"),
               password);
 
       if (response.getExito()) {
@@ -241,6 +270,13 @@ public class SessionController {
       ctx.render("public/registro-entidad.hbs",
               Map.of("error", "No fue posible comunicarse con el servidor."));
     }
+  }
+
+  private boolean faltaAlguno(String... campos) {
+    for (String c : campos) {
+      if (c == null || c.isBlank()) return true;
+    }
+    return false;
   }
 
 }

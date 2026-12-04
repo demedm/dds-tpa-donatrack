@@ -52,11 +52,23 @@ public class EntidadBeneficiaria implements Destinatario{
 
   public EntidadBeneficiaria() {}
 
-  public EntidadBeneficiaria(String direccion, List<Mail> mails, String razonSocial, Telefono telefono) {
+  public EntidadBeneficiaria(String direccion, List<Mail> mails, String razonSocial, Telefono telefono, String tipo) {
+    this.mailsContacto = mails != null ? new ArrayList<>(mails) : new ArrayList<>();
     this.direccion = direccion;
     this.mailsContacto = mails;
     this.razonSocial = razonSocial;
     this.telefono = telefono;
+    this.tipo = tipo;
+  }
+  public EntidadBeneficiaria(String direccion, String mailRegistro, String razonSocial, Telefono telefono, String tipo) {
+    this.direccion = direccion;
+    this.razonSocial = razonSocial;
+    this.telefono = telefono;
+    this.tipo = tipo;
+    this.mailsContacto = new ArrayList<>();
+    if (mailRegistro != null && !mailRegistro.isBlank()) {
+      this.agregarMail(mailRegistro);
+    }
   }
 
   public Long getId() {
@@ -116,18 +128,6 @@ public class EntidadBeneficiaria implements Destinatario{
     }
     return telefono;
   }
-/*
-  public Necesidad crearNecesidad(GestorNecesidades gestor) {
-    Necesidad necesidad = new Necesidad(this);
-    gestor.agregarNecesidad(necesidad);
-    return necesidad;
-  }
-  public Necesidad crearNecesidad(GestorNecesidades gestor){
-    Necesidad necesidad = new Necesidad(this);
-    gestor.agregarNecesidad(necesidad);
-    return necesidad;
-  }
-*/
 
   public List<Necesidad> getNecesidades() {
     return necesidades;
@@ -142,6 +142,23 @@ public class EntidadBeneficiaria implements Destinatario{
   public void agregarNecesidad(Necesidad necesidad) {
     necesidad.setEntidadId(this.id);
     this.necesidades.add(necesidad);
+  }
+
+  public void agregarMail(String direccionMail) {
+    if (direccionMail == null || direccionMail.isBlank()) {
+      throw new IllegalArgumentException("El mail no puede estar vacío.");
+    }
+    if (this.mailsContacto == null) {
+      this.mailsContacto = new ArrayList<>();
+    }
+    String normalizado = direccionMail.trim().toLowerCase();
+    boolean yaExiste = this.mailsContacto.stream()
+            .anyMatch(m -> m.getDireccionMail() != null
+                    && m.getDireccionMail().trim().toLowerCase().equals(normalizado));
+    if (yaExiste) {
+      throw new IllegalArgumentException("Ese mail ya está registrado como contacto.");
+    }
+    this.mailsContacto.add(new Mail(direccionMail.trim()));
   }
 
 

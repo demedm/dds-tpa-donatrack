@@ -51,6 +51,7 @@ public class Router {
     app.get("/registro/entidad", session::mostrarRegistroEntidad);
     app.post("/registro/entidad", session::registrarEntidad);
 
+
     app.get("/logout", session::logout);
 
     app.get("/mapa", donacionController::mostrarUbicacionDonaciones);
@@ -68,10 +69,16 @@ public class Router {
     app.before("/necesidades", new RolMiddleware(Rol.BENEFICIARIO)::validarPermisos);
     app.before("/necesidades/*", new RolMiddleware(Rol.BENEFICIARIO)::validarPermisos);
     app.get("/necesidades", necesidadController::showNecesidades);
-    app.post("/necesidades", necesidadController::crear);
+    app.get("/necesidades/agregar-mail", necesidadController::mostrarFormularioAgregarMail);
+    app.post("/necesidades/agregar-mail", necesidadController::agregarMail);
+    app.get("/necesidades/nueva", necesidadController::mostrarFormularioCrear);
     app.get("/necesidades/{id}", necesidadController::showNecesidad);
-    app.post("/necesidades/{id}/peticiones", necesidadController::agregarPeticion);
+    app.post("/necesidades", necesidadController::crearNecesidadConPeticiones);
+    app.post("/necesidades/nueva/filtrar", necesidadController::filtrarCategoria);
     app.post("/necesidades/{id}/adjuntos", necesidadController::subirAdjunto);
+    app.post("/necesidades/nueva/agregar-item", necesidadController::agregarItemBorrador);
+    app.post("/necesidades/nueva/quitar-item/{index}", necesidadController::quitarItemBorrador);
+
 
     // las rutas comentadas son para poder ver las vistas sin loggear
     app.before("/usuarios/*", this::autenticados);

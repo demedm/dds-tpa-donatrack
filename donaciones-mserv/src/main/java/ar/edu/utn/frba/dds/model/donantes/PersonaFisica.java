@@ -14,12 +14,17 @@ public class PersonaFisica extends Persona {
   @Column(name = "edad")
   private int edad;
 
+  @Column(name = "fechaNacimiento")
+  private String fechaNacimiento;
+
   @Enumerated(EnumType.STRING)
   @Column(name = "genero")
   private Genero genero;
 
   @Column(name = "direccion_actual")
   private String direccionActual;
+
+  public void setFechaNacimiento(String fechaNacimiento){this.fechaNacimiento = fechaNacimiento;}
 
   public void setGenero(Genero genero) {
     this.genero = genero;

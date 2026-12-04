@@ -21,4 +21,10 @@ public class PeticionDto {
         if (cantidadRequerida == null || cantidadRecibida == null) return false;
         return cantidadRecibida >= cantidadRequerida;
     }
+    public int getCantidadRequeridaEntera() {
+        return cantidadRequerida != null ? cantidadRequerida.intValue() : 0;
+    }
+    public int getCantidadRecibidaEntera() {
+        return cantidadRecibida != null ? cantidadRecibida.intValue() : 0;
+    }
 }

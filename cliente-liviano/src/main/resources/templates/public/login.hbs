@@ -6,6 +6,9 @@
     <div class="auth">
         <section class="auth-formulario">
             <h1 class="auth-titulo">Iniciar Sesión</h1>
+            {{#if exito}}
+                <div class="alerta-exito">{{exito}}</div>
+            {{/if}}
 
             <form action="/login" method="POST" class="form-auth">
                 <div class="campo">

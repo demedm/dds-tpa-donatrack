@@ -1,58 +1,144 @@
 {{#partial "estilos"}}
     <link rel="stylesheet" href="/assets/css/auth.css">
+    <link rel="stylesheet" href="/assets/css/donacion.css">
 {{/partial}}
 
 {{#partial "contenido"}}
-    <div class="auth">
-        <section class="auth-formulario">
-            <h1 class="auth-titulo">Registrarme como persona</h1>
-
-            {{#if error}}<p style="color:#b00020">{{error}}</p>{{/if}}
-
-            <form action="/registro/persona" method="POST" class="form-auth">
-                <div class="campo">
-                    <label for="tipoPersona">Tipo de persona</label>
-                    <select id="tipoPersona" name="tipoPersona" required>
-                        <option value="FISICA">Física</option>
-                        <option value="JURIDICA">Jurídica</option>
-                    </select>
-                </div>
-                <div class="campo">
-                    <label for="nombreIdentificador">Nombre o razón social</label>
-                    <input type="text" id="nombreIdentificador" name="nombreIdentificador" required>
-                </div>
-                <div class="campo">
-                    <label for="email">Email</label>
-                    <input type="email" id="email" name="email" autocomplete="email" required>
-                </div>
-                <div class="campo">
-                    <label for="telefono">Teléfono</label>
-                    <input type="tel" id="telefono" name="telefono" required>
-                </div>
-                <div class="campo">
-                    <label for="medioPreferido">Medio de contacto preferido</label>
-                    <select id="medioPreferido" name="medioPreferido" required>
-                        <option value="MAIL">Mail</option>
-                        <option value="TELEFONO">Teléfono</option>
-                    </select>
-                </div>
-                <div class="campo">
-                    <label for="password">Contraseña</label>
-                    <input type="password" id="password" name="password" autocomplete="new-password" minlength="8" required>
-                </div>
-                <div class="campo">
-                    <label for="confirmarPassword">Confirmar contraseña</label>
-                    <input type="password" id="confirmarPassword" name="confirmarPassword" autocomplete="new-password" minlength="8" required>
-                </div>
-
-                <button type="submit" class="boton-auth">Registrarme</button>
-            </form>
-        </section>
+    <div class="auth auth-donacion">
 
         <div class="auth-imagen">
             <img src="/assets/images/istockphoto-1372606861-1024x1024.jpg" alt="Persona entregando ropa donada">
+            <div class="donacion-mensaje">
+                <h2>Ya estás un paso más cerca. Aportá tu granito de arena con tu donación.</h2>
+                <p>¿Ya sos donante? Entonces podés crear tu cuenta con ese mail</p>
+                <a href="/registro" class="link-sesion">Acá</a>
+            </div>
         </div>
+
+        <section class="auth-formulario">
+            {{#if error}}
+                <div class="alerta-error">{{error}}</div>
+            {{/if}}
+
+            <form action="/registro/persona" method="POST" class="form-auth" id="formRegistro">
+
+                <div class="campo">
+                    <label for="personeria">Seleccioná tu personería</label>
+                    <select id="personeria" name="personeria">
+                        <option value="humana" selected>Humana</option>
+                        <option value="juridica">Jurídica</option>
+                    </select>
+                </div>
+
+                <!-- PERSONA HUMANA -->
+                <fieldset class="grupo-personeria" id="grupo-humana">
+                    <div class="campo">
+                        <label for="nombre">Nombre</label>
+                        <input type="text" id="nombre" name="nombre" placeholder="Nombre *" required>
+                    </div>
+                    <div class="campo">
+                        <label for="apellido">Apellido</label>
+                        <input type="text" id="apellido" name="apellido" placeholder="Apellido *" required>
+                    </div>
+                    <div class="campo">
+                        <label for="email-humana">Email</label>
+                        <input type="email" id="email-humana" name="email" placeholder="Email *" required>
+                    </div>
+                    <div class="campo">
+                        <label for="fechaNacimiento">Fecha de nacimiento</label>
+                        <input type="date" id="fechaNacimiento" name="fechaNacimiento" required>
+                    </div>
+                    <div class="campo">
+                        <label for="dni">DNI</label>
+                        <input type="text" id="dni" name="dni" placeholder="DNI *" inputmode="numeric" pattern="[0-9]{7,8}" required>
+                    </div>
+                    <div class="campo">
+                        <label for="direccion-humana">Dirección</label>
+                        <input type="text" id="direccion-humana" name="direccion" placeholder="Dirección *" required>
+                    </div>
+                    <div class="campo">
+                        <label for="telefono">Teléfono</label>
+                        <input type="tel" id="telefono" name="telefono" placeholder="Teléfono *" required>
+                    </div>
+                    <div class="campo">
+                        <label for="genero">Género</label>
+                        <select id="genero" name="genero" required>
+                            <option value="" disabled selected>Seleccionar</option>
+                            <option value="femenino">Femenino</option>
+                            <option value="masculino">Masculino</option>
+                            <option value="otro">Otro</option>
+                            <option value="no-informa">Prefiero no decirlo</option>
+                        </select>
+                    </div>
+                </fieldset>
+
+                <!-- PERSONA JURÍDICA -->
+                <fieldset class="grupo-personeria" id="grupo-juridica" hidden disabled>
+                    <div class="campo">
+                        <label for="razonSocial">Razón Social</label>
+                        <input type="text" id="razonSocial" name="razonSocial" placeholder="Razón social *" required>
+                    </div>
+                    <div class="campo">
+                        <label for="cuil">Cuit</label>
+                        <input type="text" id="cuil" name="dni" placeholder="12345678" pattern="[0-9]{11}" required>
+                    </div>
+                    <div class="campo">
+                        <label for="direccion-juridica">Dirección</label>
+                        <input type="text" id="direccion-juridica" name="direccion" placeholder="Dirección *" required>
+                    </div>
+                    <div class="campo">
+                        <label for="telefono">Teléfono</label>
+                        <input type="tel" id="telefono" name="telefono" placeholder="Teléfono *" required>
+                    </div>
+                    <div class="campo">
+                        <label for="email-juridica">Email</label>
+                        <input type="email" id="email-juridica" name="email" placeholder="Email *" required>
+                    </div>
+                </fieldset>
+
+                <!-- CONTRASEÑA COMÚN -->
+                <fieldset class="grupo-comun">
+                    <div class="campo">
+                        <label for="medioPreferido">Medio preferido de contacto</label>
+                        <select id="medioPreferido" name="medioPreferido" required>
+                            <option value="" disabled selected>Seleccionar</option>
+                            <option value="MAIL">Mail</option>
+                            <option value="TELEFONO">Telefono</option>
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label for="password">Contraseña</label>
+                        <input type="password" id="password" name="password" placeholder="Contraseña *" minlength="8" required>
+                    </div>
+                    <div class="campo">
+                        <label for="confirmarPassword">Repetir contraseña</label>
+                        <input type="password" id="confirmarPassword" name="confirmarPassword" placeholder="Repetir contraseña *" minlength="8" required>
+                    </div>
+                </fieldset>
+
+                <button type="submit" class="boton-auth">Continuar</button>
+            </form>
+        </section>
     </div>
+
+    <script>
+        const select = document.getElementById('personeria');
+        const humana = document.getElementById('grupo-humana');
+        const juridica = document.getElementById('grupo-juridica');
+
+        select.addEventListener('change', () => {
+            const esJuridica = select.value === 'juridica';
+            humana.hidden = humana.disabled = esJuridica;
+            juridica.hidden = juridica.disabled = !esJuridica;
+        });
+
+        const form = document.getElementById('formRegistro');
+        form.addEventListener('input', () => {
+            form.confirmarPassword.setCustomValidity(
+                    form.password.value !== form.confirmarPassword.value ? 'Las contraseñas no coinciden' : ''
+            );
+        });
+    </script>
 {{/partial}}
 
 {{>templates/layout}}

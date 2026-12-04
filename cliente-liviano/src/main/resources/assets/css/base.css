@@ -34,4 +34,5 @@ html {
     font-size: 15px;
     scroll-behavior: smooth;
     scroll-padding-top: 100px; /* alto aproximado del nav */
+    scroll-padding-top: 90px;
 }

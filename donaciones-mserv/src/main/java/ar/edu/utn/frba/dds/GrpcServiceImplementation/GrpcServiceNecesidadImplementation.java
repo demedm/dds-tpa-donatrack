@@ -3,9 +3,11 @@ package ar.edu.utn.frba.dds.GrpcServiceImplementation;
 import ar.edu.utn.frba.dds.grpc.*;
 import ar.edu.utn.frba.dds.model.Bienes.Categoria;
 import ar.edu.utn.frba.dds.model.Bienes.Subcategoria;
+import ar.edu.utn.frba.dds.model.entidad.EntidadBeneficiaria;
 import ar.edu.utn.frba.dds.model.necesidad.Necesidad;
 import ar.edu.utn.frba.dds.model.necesidad.Necesidad.TipoNecesidad;
 import ar.edu.utn.frba.dds.model.necesidad.Peticion;
+import ar.edu.utn.frba.dds.repositories.EntidadRepository;
 import ar.edu.utn.frba.dds.repositories.NecesidadRepository;
 import ar.edu.utn.frba.dds.repositories.SubcategoriaRepository;
 import io.grpc.stub.StreamObserver;
@@ -19,6 +21,7 @@ public class GrpcServiceNecesidadImplementation extends NecesidadServiceGrpc.Nec
 
     private final SubcategoriaRepository subcategoriaRepo = SubcategoriaRepository.Instance;
     private final NecesidadRepository necesidadRepo = NecesidadRepository.getInstance();
+    private final EntidadRepository entidadRepo = EntidadRepository.Instance;
     @Override
     public void crearNecesidad(CrearNecesidadRequest request, StreamObserver<NecesidadResponse> responseObserver) {
         try {
@@ -240,6 +243,34 @@ public class GrpcServiceNecesidadImplementation extends NecesidadServiceGrpc.Nec
             response = OperacionNecesidadResponse.newBuilder()
                     .setExito(false)
                     .setMensaje("Error al agregar adjunto: " + e.getMessage())
+                    .build();
+        }
+        responseObserver.onNext(response);
+        responseObserver.onCompleted();
+    }
+
+    @Override
+    public void agregarMail(AgregarMailRequest request,
+                               StreamObserver<AgregarMailResponse> responseObserver) {
+        AgregarMailResponse response;
+        try {
+            EntidadBeneficiaria entidad = entidadRepo.obtenerPorId(request.getEntidadId());
+            String email = request.getEmail();
+
+            entidadRepo.withTransaction(() -> {
+                entidad.agregarMail(request.getEmail());
+                entidadRepo.actualizar(entidad);
+            });
+
+            response = AgregarMailResponse.newBuilder()
+                    .setExito(true)
+                    .setMensaje("Mail agregado")
+                    .build();
+        } catch (Exception e) {
+            e.printStackTrace();
+            response = AgregarMailResponse.newBuilder()
+                    .setExito(false)
+                    .setMensaje("Error al agregar mail: " + e.getMessage())
                     .build();
         }
         responseObserver.onNext(response);

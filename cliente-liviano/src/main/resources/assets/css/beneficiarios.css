@@ -343,3 +343,260 @@
         padding: 1.5rem 1.25rem;
     }
 }
+
+.panel-header-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    align-items: center;
+}
+
+/* ===== GRILLA DE CARDS (reemplazo de tablas) ===== */
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 1.25rem;
+}
+
+.cards-grid-compact {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.card-item {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.9rem;
+    padding: 1.35rem 1.5rem;
+    background-color: var(--color-light-secondary);
+    border: 1px solid var(--color-border);
+    border-top: 4px solid var(--color-primary);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    transition: var(--transition);
+}
+
+.card-item:hover {
+    transform: translateY(-3px);
+    border-top-color: var(--color-complementary);
+}
+
+.card-item.card-cubierta {
+    border-top-color: var(--color-secondary-verde);
+}
+
+.card-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.card-item-titulo {
+    font-family: var(--font-secondary);
+    font-size: 1.18rem;
+    font-weight: 700;
+    color: var(--color-text);
+    line-height: 1.3;
+    margin: 0;
+}
+
+.badge-estado {
+    display: inline-block;
+    padding: 0.25rem 0.7rem;
+    font-family: var(--font-secondary);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    background-color: #eef2f6;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+}
+
+.card-item-footer {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    justify-content: flex-end;
+}
+
+.btn-card-accion {
+    display: inline-block;
+    padding: 0.45rem 0.95rem;
+    font-family: var(--font-main);
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--color-primary);
+    background-color: rgba(172, 205, 68, 0.25);
+    border-radius: 6px;
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+.btn-card-accion:hover {
+    background-color: var(--color-complementary);
+    color: var(--color-light);
+}
+
+/* ===== MÉTRICAS DENTRO DE CARDS DE PETICIÓN ===== */
+.card-metricas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--color-border);
+}
+
+.metrica-dato {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.metrica-label {
+    font-family: var(--font-secondary);
+    font-size: 0.8rem;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.metrica-valor {
+    font-family: var(--font-main);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--color-primary);
+}
+
+/* ===== DATOS EN CARDS DE ENVÍOS ===== */
+.card-id {
+    font-family: var(--font-secondary);
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--color-primary);
+}
+
+.card-subdato {
+    font-family: var(--font-main);
+    font-size: 0.95rem;
+    color: var(--color-text-secondary);
+    margin: 0;
+}
+
+.card-direccion {
+    font-family: var(--font-main);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin: 0;
+}
+
+/* ===== ESTADO VACÍO ===== */
+.estado-vacio {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: var(--color-text-secondary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* ===== FORMULARIO NUEVA NECESIDAD ===== */
+.form-necesidad {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+}
+
+.bloque-seccion-form {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.bloque-seccion-form h3,
+.bloque-seccion-form h4 {
+    font-family: var(--font-tittles);
+    font-size: 1.25rem;
+    font-weight: 400;
+    color: var(--color-primary);
+    margin: 0;
+}
+
+.fila-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-end;
+}
+
+.fila-inline .campo-grupo {
+    flex: 1;
+    min-width: 220px;
+}
+
+.fila-inline .campo-cantidad {
+    flex: 0 0 140px;
+    min-width: 120px;
+}
+
+.borrador-lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 0.85rem;
+}
+
+.borrador-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.8rem 1rem;
+    background-color: var(--color-light-secondary);
+    border: 1px solid var(--color-border);
+    border-left: 4px solid var(--color-complementary);
+    border-radius: 6px;
+}
+
+.borrador-cantidad {
+    display: block;
+    font-size: 0.88rem;
+    color: var(--color-text-secondary);
+}
+
+.btn-quitar {
+    padding: 0.4rem 0.75rem;
+    font-family: var(--font-main);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #b91c1c;
+    background-color: #fee2e2;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-quitar:hover {
+    background-color: #fecaca;
+}
+
+.form-acciones-final {
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    justify-content: flex-end;
+}
+
+.input-archivo {
+    font-family: var(--font-main);
+    font-size: 0.95rem;
+    padding: 0.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    background-color: #f8f8f8;
+}
