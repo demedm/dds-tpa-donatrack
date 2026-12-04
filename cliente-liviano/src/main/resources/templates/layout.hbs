@@ -29,7 +29,7 @@
                 <a href="/">Home</a>
                 {{#if logueado}}
                     {{#if esAdmin}}
-                        <a href="/admin/panel">Panel</a>
+                        <a href="/admin/donaciones">Panel</a>
                     {{/if}}
                     {{#if esDonante}}
                         <a href="/usuario/donaciones">Mis donaciones</a>
@@ -52,17 +52,6 @@
                     <a href="/logout" class="link-sesion">Cerrar sesión</a>
                 {{else}}
                     <a href="/login" class="link-sesion">Iniciar sesión</a>
-                {{/if}}
-
-
-                {{#if puedeDonar}}
-                    <a class="boton-donar link-donar" href="/donaciones">
-                        DONAR
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <line x1="5" y1="12" x2="19" y2="12"></line>
-                            <polyline points="12 5 19 12 12 19"></polyline>
-                        </svg>
-                    </a>
                 {{/if}}
             </div>
         </nav>

@@ -80,6 +80,8 @@ public class Router {
     app.post("/necesidades/{id}/adjuntos", necesidadController::subirAdjunto);
     app.post("/necesidades/nueva/agregar-item", necesidadController::agregarItemBorrador);
     app.post("/necesidades/nueva/quitar-item/{index}", necesidadController::quitarItemBorrador);
+    app.before("/donaciones-asignadas", new RolMiddleware(Rol.BENEFICIARIO)::validarPermisos);
+    app.get("/donaciones-asignadas", beneficiarioController::donacionesAsignadas);
 
 
     // las rutas comentadas son para poder ver las vistas sin loggear
@@ -90,7 +92,7 @@ public class Router {
     app.before("/admin/*", session::validarAutenticacion);
     app.before("/admin/*", new RolMiddleware(Rol.ADMIN)::validarPermisos);
 
-    app.get("/admin/panel", adminController::administracion);
+    app.get("/admin/panel", ctx -> ctx.redirect("/admin/donaciones"));
 
     app.before("/ubicaciones/stream", ctx -> {
       String token = ctx.cookie("session");

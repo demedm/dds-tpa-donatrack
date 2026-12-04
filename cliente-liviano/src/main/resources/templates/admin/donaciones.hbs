@@ -101,6 +101,32 @@
                 {{/if}}
             </form>
 
+            <div class="barra-acciones">
+                <details class="confirmar importar-csv">
+                    <summary class="boton-secundario">Importar donantes (CSV)</summary>
+                    <form action="/admin/donantes/importar" method="POST" enctype="multipart/form-data" class="confirmar-form">
+                        <label for="archivo">Archivo CSV de donantes:</label>
+                        <input type="file" id="archivo" name="archivo" accept=".csv" required>
+                        <button type="submit" class="boton-confirmar">Subir e importar</button>
+                    </form>
+                </details>
+
+                <a href="/admin/donaciones/nueva" class="boton-rojo boton-registrar">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Registrar donación
+                </a>
+            </div>
+        </div>
+        <div class="barra-acciones">
+            <details class="importar-csv">
+                <summary class="boton-secundario">Importar donantes (CSV)</summary>
+                <form action="/admin/donantes/importar" method="POST" enctype="multipart/form-data" class="confirmar-form">
+                    <label for="archivo">Archivo CSV de donantes:</label>
+                    <input type="file" id="archivo" name="archivo" accept=".csv" required>
+                    <button type="submit" class="boton-confirmar">Subir e importar</button>
+                </form>
+            </details>
+
             <a href="/admin/donaciones/nueva" class="boton-rojo boton-registrar">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 Registrar donación

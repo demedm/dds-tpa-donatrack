@@ -78,22 +78,23 @@ body:has(.hero) .header.header-scrolled {
 .hero-contenido {
     position: relative;
     z-index: 2;
-    max-width: 580px;
+    max-width: 680px; /* Antes estaba en 580px */
     color: #ffffff;
 }
 
 .hero-titulo {
-    font-size: 2.75rem;
+    font-size: 3.4rem; /* Antes: 2.75rem ("Sumate a la causa") */
     line-height: 1.15;
     margin-bottom: 1rem;
     font-family: var(--font-tittles);
 }
 
 .hero-texto {
-    font-size: 1.08rem;
+    font-size: 1.3rem; /* Antes: 1.08rem ("Conectamos a quienes quieren ayudar...") */
     line-height: 1.6;
     color: rgba(255, 255, 255, 0.92);
 }
+
 
 .hero-botones {
     display: flex;
@@ -495,12 +496,11 @@ body:has(.hero) .header.header-scrolled {
     height: 100%;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
+    justify-content: flex-start; /* Antes decía flex-end */
     gap: 0.9rem;
-    padding: 3rem;
+    padding: 4rem 3rem 3rem;
     color: var(--color-light);
 }
-
 .donacion-mensaje h2 {
     font-family: var(--font-tittles);
     font-size: 1.75rem;
@@ -516,10 +516,31 @@ body:has(.hero) .header.header-scrolled {
 
 .donacion-mensaje .link-sesion {
     align-self: flex-start;
+    font-size: 1.45rem;
+    font-weight: 700;
     color: var(--color-complementary);
     text-decoration: underline;
+    text-underline-offset: 4px;
+    margin-top: 0.25rem;
 }
 
+.donacion-mensaje .link-sesion:hover {
+    color: var(--color-light);
+}
+.hero-opcion {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+}
+
+.hero-opcion-texto {
+    font-family: var(--font-secondary);
+    font-size: 1.12rem; /* Antes: 0.92rem ("Doná y ayudá" / "Inscribite para poder recibir") */
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.9);
+    padding-left: 0.2rem;
+}
 /* ===== LEGAL / MARCO INSTITUCIONAL ===== */
 .legal-hero {
     background-color: var(--color-primary);

@@ -45,7 +45,7 @@ public class GrpcClientRegistroImplementation {
                     .setMailDonante(mail)
                     .setTelefonoDonante(telefono)
                     .setMedioPreferido(medioPreferido)
-                    .setPassword(BCrypt.hashpw(password, BCrypt.gensalt()))
+                    .setPassword(password)
                     .setNombre(nombre)
                     .setApellido(apellido)
                     .setEdad(fechaNacimiento)
@@ -63,16 +63,14 @@ public class GrpcClientRegistroImplementation {
                     .setMailContacto(mail)
                     .setTelefonoBeneficiario(telefono)
                     .setTipo(tipo)
-                    .setPassword(BCrypt.hashpw(password, BCrypt.gensalt()))
+                    .setPassword(password)
                     .build());
   }
 
   public RegistroResponse registrarUsuario(String email, String password, String rol) {
-    String hashpass = BCrypt.hashpw(password, BCrypt.gensalt());
     return stub.registrarUsuario(
         RegistroUsuarioRequest.newBuilder()
-            .setMail(email)
-            .setPassword(hashpass)
+            .setMail(email).setPassword(password)
             .setRol(rol)
             .build()
     );

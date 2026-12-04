@@ -79,6 +79,10 @@ public class SessionController {
         UsuarioLogueado usuario = JwtRepositorio.Instance.obtenerUsuario(response.getToken());
         ctx.attribute("usuarioLogueado", usuario);
         ctx.status(200);
+        if (usuario.getRol() == Rol.ADMIN) {
+          ctx.redirect("/admin/donaciones");
+          return;
+        }
       } else {
         // CAMBIAR ctx.render POR:
         System.err.println(response.getMensaje());
