@@ -10,4 +10,4 @@ FROM eclipse-temurin:17-jre
 WORKDIR /app
 COPY --from=build /app/cliente-liviano/target/classes classes
 COPY --from=build /app/cliente-liviano/target/dependency lib
-CMD ["java", "-cp", "classes:lib/*", "ar.edu.utn.frba.dds.server.App"]
+CMD ["java", "-cp", "classes:lib/*", "ar.edu.utn.frba.dds.server.App_cliente_liviano"]

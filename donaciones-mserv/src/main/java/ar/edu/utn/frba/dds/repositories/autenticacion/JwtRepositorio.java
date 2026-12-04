@@ -49,4 +49,8 @@ public class JwtRepositorio {
         .parseSignedClaims(token)
         .getPayload();
   }
+
+  public String obtenerRol(String token) {
+    return validar(token).get("rol", String.class);
+  }
 }
