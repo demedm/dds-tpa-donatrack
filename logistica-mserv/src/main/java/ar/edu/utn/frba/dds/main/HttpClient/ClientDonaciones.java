@@ -8,8 +8,8 @@ import java.net.http.HttpResponse;
 public class ClientDonaciones {
 
   private final HttpClient client;
-  private final String baseUrl = "http://localhost:9001"; // El puerto de donaciones-mserv
-
+  private final String baseUrl =
+      System.getenv().getOrDefault("DONACIONES_HTTP_URL", "http://localhost:9001");
   public ClientDonaciones() {
     this.client = HttpClient.newHttpClient();
   }
