@@ -28,7 +28,6 @@ public class Router {
     app.post("/auth/login", authController::login);
     app.post("/auth/registro", authController::registro);
     app.post("/donantes/importar", donanteController::importarDonantesDesdeCsv);
-    app.post("/donantes/importar", donanteController::importarDonantesDesdeCsv);
     app.put("/donaciones/{id}/estado", estadoEntregaController::cambiarEstado);
     //Vistas
 
