@@ -33,8 +33,12 @@ services:
       MAIL_USERNAME: ${MAIL_USERNAME}
       MAIL_PASSWORD: ${MAIL_PASSWORD}
       MAIL_FROM: ${MAIL_FROM}
+    # al arrancar, donaciones registra al administrador también en logística (gRPC, puerto 9091):
+    # si logística todavía no escucha, el administrador no se crea. Por eso espera a que esté lista.
     depends_on:
       db:
+        condition: service_healthy
+      logistica:
         condition: service_healthy
     restart: on-failure
 
@@ -62,6 +66,11 @@ services:
       CLIENTE_URL: http://cliente:9000
       PLANNER_URL: ${PLANNER_URL:-http://host.docker.internal:9100}
       CALLBACK_URL: ${CALLBACK_URL:-http://localhost:9002/callback/planificaciones}
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/9091' || exit 1"]
+      interval: 5s
+      retries: 30
+      start_period: 15s
     depends_on:
       db:
         condition: service_healthy

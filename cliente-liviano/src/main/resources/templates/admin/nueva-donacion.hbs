@@ -23,9 +23,9 @@
                 <div class="campo">
                     <label for="donanteId">Donante *</label>
                     <select name="donanteId" id="donanteId" required>
-                        <option value="" disabled selected>Elige el donante</option>
+                        <option value="" disabled {{#unless donanteElegido}}selected{{/unless}}>Elige el donante</option>
                         {{#each donantes}}
-                            <option value="{{id}}">{{nombreIdentificador}}</option>
+                            <option value="{{id}}" {{#if seleccionado}}selected{{/if}}>{{nombreIdentificador}}</option>
                         {{else}}
                             <option value="" disabled>No hay donantes cargados</option>
                         {{/each}}

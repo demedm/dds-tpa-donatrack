@@ -15,6 +15,10 @@ public class EntidadDTO {
     private String necesita;
     private String unidad;
     private int donacionesTrimestre;
+    private int necesidadesAbiertas;
+
+    public int getNecesidadesAbiertas() { return necesidadesAbiertas; }
+    public void setNecesidadesAbiertas(int necesidadesAbiertas) { this.necesidadesAbiertas = necesidadesAbiertas; }
 
     public String getNecesita() {
         return necesita;

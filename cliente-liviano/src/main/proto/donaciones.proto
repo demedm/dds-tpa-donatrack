@@ -40,6 +40,7 @@ message EntidadProto {
   string direccion = 4;
   repeated string mails = 5;
   string telefono = 6;
+  int32 necesidades_abiertas = 10;   // necesidades que todavía no se cubrieron
 }
 
 message ListaEntidades {
@@ -76,6 +77,12 @@ message ListarDonantesRequest{}
 message DonanteProto{
   int64 id = 1;
   string nombre_identificador = 2;
+  string tipo_persona = 3;       // FISICA o JURIDICA
+  string mail = 4;
+  string telefono = 5;
+  string medio_preferido = 6;    // MAIL o TELEFONO
+  string ultima_actividad = 7;   // fecha ISO; "" si todavía no hay
+  string rubro = 8;              // solo personas jurídicas
 }
 
 message ListaDonantesResponse {

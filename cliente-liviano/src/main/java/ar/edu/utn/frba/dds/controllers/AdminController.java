@@ -488,8 +488,26 @@ public class AdminController {
     Map<String, Object> modelo = new HashMap<>();
     modelo.put("error", ctx.queryParam("error"));
 
+    // ?donanteId=ID (desde la ficha de un donante en Usuarios) deja ese donante ya elegido
+    String elegido = ctx.queryParam("donanteId");
+
     try {
-      modelo.put("donantes", gestionDonaciones.listarDonantes());
+      List<Map<String, Object>> opciones = new ArrayList<>();
+      boolean hayElegido = false;
+
+      for (var donante : gestionDonaciones.listarDonantes()) {
+        boolean esElegido = String.valueOf(donante.getId()).equals(elegido);
+        hayElegido = hayElegido || esElegido;
+
+        Map<String, Object> opcion = new HashMap<>();
+        opcion.put("id", donante.getId());
+        opcion.put("nombreIdentificador", donante.getNombreIdentificador());
+        opcion.put("seleccionado", esElegido);
+        opciones.add(opcion);
+      }
+
+      modelo.put("donantes", opciones);
+      modelo.put("donanteElegido", hayElegido);
     } catch (Exception e) {
       modelo.put("error", "No se pudieron cargar los donantes: " + e.getMessage());
     }

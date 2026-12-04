@@ -11,6 +11,7 @@ import ar.edu.utn.frba.dds.controllers.NecesidadController;
 import ar.edu.utn.frba.dds.controllers.RolMiddleware;
 import ar.edu.utn.frba.dds.controllers.SessionController;
 import ar.edu.utn.frba.dds.controllers.TelemetriaController;
+import ar.edu.utn.frba.dds.controllers.UsuariosController;
 import ar.edu.utn.frba.dds.dto.UsuarioLogueado;
 import ar.edu.utn.frba.dds.repositorios.JwtRepositorio;
 import ar.edu.utn.frba.dds.session.Rol;
@@ -27,6 +28,7 @@ public class Router {
     var donacionController = new DonacionController();
     var logisticaController = new LogisticaController();
     var adminController = new AdminController();
+    var usuariosController = new UsuariosController();
     var donanteController = new DonanteController();
     var telemetriaController = new TelemetriaController();
     var beneficiarioController = new BeneficiarioController();
@@ -123,6 +125,7 @@ public class Router {
 
     app.get("/admin/donaciones/nueva", adminController::mostrarNuevaDonacion);
     app.get("/admin/donaciones", adminController::mostrarDonaciones);
+    app.get("/admin/usuarios", usuariosController::mostrar);
 
     app.post("/admin/donaciones/{id}/asignacion", adminController::asignarDonacion);
     app.post("/admin/donaciones/vencidas",adminController::marcarVencidas);

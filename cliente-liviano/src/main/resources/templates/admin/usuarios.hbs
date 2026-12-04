@@ -1,0 +1,246 @@
+{{#partial "estilos"}}
+    <link rel="stylesheet" href="/assets/css/admin/admin.css">
+    <link rel="stylesheet" href="/assets/css/admin/admin-donaciones.css">
+    <link rel="stylesheet" href="/assets/css/admin/admin-usuarios.css">
+{{/partial}}
+
+{{#partial "contenido"}}
+    <div class="admin">
+        <h1 class="sr-only">Panel de administración: Usuarios</h1>
+
+        <!-- Pestañas del panel -->
+        <nav class="admin-tabs" aria-label="Secciones de administración">
+            <a href="/admin/donaciones">Donaciones</a>
+            <a href="/admin/usuarios" aria-current="page">Usuarios</a>
+            <a href="/admin/logistica">Logística</a>
+        </nav>
+
+        {{#if error}}
+            <p class="aviso aviso-error" role="alert">{{error}}</p>
+        {{/if}}
+
+        <!-- Barra de búsqueda, filtro y acciones -->
+        <div class="admin-barra barra-donaciones">
+            <form action="/admin/usuarios" method="GET" class="busqueda filtros" role="search" id="form-filtros">
+                <input type="hidden" name="tipo" value="{{#if verEntidades}}entidades{{else}}donantes{{/if}}">
+
+                <div class="campo campo-compacto campo-busqueda">
+                    <label class="sr-only" for="buscar">Buscar</label>
+                    <button type="submit" class="lupa" aria-label="Buscar">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    </button>
+                    <input type="search" id="buscar" name="q" value="{{q}}" placeholder="{{#if verEntidades}}Buscar por nombre o dirección{{else}}Buscar por nombre o mail{{/if}}">
+                </div>
+
+                <div class="campo campo-compacto">
+                    <label class="sr-only" for="filtro">Filtrar</label>
+                    <select id="filtro" name="filtro" data-filtro>
+                        <option value="">{{#if verEntidades}}Todas las entidades{{else}}Todos los donantes{{/if}}</option>
+                        {{#each opcionesFiltro}}
+                            <option value="{{valor}}" {{#if elegida}}selected{{/if}}>{{texto}}</option>
+                        {{/each}}
+                    </select>
+                </div>
+
+                {{#if hayFiltros}}
+                    <a href="/admin/usuarios?tipo={{#if verEntidades}}entidades{{else}}donantes{{/if}}" class="enlace-accion">Limpiar filtros</a>
+                {{/if}}
+            </form>
+
+            {{#if verDonantes}}
+                <a href="/admin/panel" class="boton-secundario boton-registrar">Importar donantes (CSV)</a>
+            {{/if}}
+        </div>
+
+        <!-- Solapas: donantes / entidades -->
+        <nav class="vistas" aria-label="Tipos de usuario">
+            <a class="vista-tab" href="/admin/usuarios?tipo=donantes" {{#if verDonantes}}aria-current="page"{{/if}}>
+                Donantes ({{cantidadDonantes}})
+            </a>
+            <a class="vista-tab" href="/admin/usuarios?tipo=entidades" {{#if verEntidades}}aria-current="page"{{/if}}>
+                Entidades ({{cantidadEntidades}})
+            </a>
+        </nav>
+
+        <div class="asignacion {{#if seleccion}}abierto{{/if}}">
+
+            <section class="tarjeta asignacion-lista">
+                <div class="lista-cabecera">
+                    <h2 class="lista-titulo">{{#if verEntidades}}Entidades beneficiarias{{else}}Donantes{{/if}}</h2>
+                </div>
+
+                <div class="tabla-scroll">
+                    <table class="tabla">
+                        <thead>
+                        {{#if verEntidades}}
+                            <tr>
+                                <th>Entidad</th>
+                                <th class="oc">Tipo</th>
+                                <th>Necesidades</th>
+                                <th class="oc">Recibió (3 meses)</th>
+                            </tr>
+                        {{else}}
+                            <tr>
+                                <th>Donante</th>
+                                <th class="oc">Tipo</th>
+                                <th>Donaciones</th>
+                                <th>Última actividad</th>
+                            </tr>
+                        {{/if}}
+                        </thead>
+                        <tbody>
+                        {{#each filas}}
+                            <tr class="{{#if elegida}}fila-elegida{{/if}}">
+                                <td>
+                                    <a href="/admin/usuarios{{../consulta}}&abierta={{id}}" class="fila-enlace">{{nombre}}</a>
+                                    {{#if ../verEntidades}}<br><small>{{direccion}}</small>{{else}}<br><small>{{mail}}</small>{{/if}}
+                                </td>
+                                {{#if ../verEntidades}}
+                                    <td class="oc">{{tipo}}</td>
+                                    <td>{{#if necesidades}}{{necesidadesTxt}}{{else}}<span class="chip chip-neutro">Ninguna</span>{{/if}}</td>
+                                    <td class="oc">
+                                        <span class="chip {{#if sinDonaciones}}chip-alerta{{else}}chip-ok{{/if}}">{{recibioTxt}}</span>
+                                    </td>
+                                {{else}}
+                                    <td class="oc">{{tipo}}</td>
+                                    <td>{{donaciones}}</td>
+                                    <td><span class="chip {{claseActividad}}">{{hace}}</span></td>
+                                {{/if}}
+                            </tr>
+                        {{else}}
+                            <tr>
+                                <td colspan="4" class="vacio">
+                                    {{#if hayFiltros}}Ningún resultado coincide con los filtros.{{else}}Todavía no hay {{#if verEntidades}}entidades registradas{{else}}donantes registrados{{/if}}.{{/if}}
+                                </td>
+                            </tr>
+                        {{/each}}
+                        </tbody>
+                    </table>
+                </div>
+
+                {{#if mostrarPie}}
+                    <nav class="paginacion" aria-label="Páginas">
+                        <span>Mostrando {{desde}}–{{hasta}} de {{totalFiltradas}}</span>
+                        <div class="paginacion-botones">
+                            {{#if urlAnterior}}<a href="{{urlAnterior}}" class="boton-secundario">← Anterior</a>{{/if}}
+                            {{#if hayPaginas}}<span>Página {{pagina}} de {{totalPaginas}}</span>{{/if}}
+                            {{#if urlSiguiente}}<a href="{{urlSiguiente}}" class="boton-secundario">Siguiente →</a>{{/if}}
+                        </div>
+                    </nav>
+                {{/if}}
+            </section>
+
+            {{#if seleccion}}
+            <!-- Ficha de la derecha: solo aparece al elegir un donante o una entidad -->
+            <section class="tarjeta resultados" id="panel-resultados" aria-label="Ficha">
+                <div class="panel-cabecera">
+                    <div>
+                        <h2 class="lista-titulo">{{seleccion.nombre}}</h2>
+                        {{#if verEntidades}}
+                            <small>{{seleccion.tipo}} · {{seleccion.direccion}}</small>
+                        {{else}}
+                            <small>Persona {{#if seleccion.esJuridica}}jurídica · Rubro: {{seleccion.rubro}}{{else}}física{{/if}}</small>
+                        {{/if}}
+                    </div>
+                    <a href="/admin/usuarios{{consulta}}" class="enlace-accion" data-cerrar>
+                        ✕ <span class="solo-ancho">Cerrar</span><span class="solo-angosto">Volver a la lista</span>
+                    </a>
+                </div>
+
+                {{#if verEntidades}}
+                    <!-- ===== FICHA DE LA ENTIDAD ===== -->
+                    <dl class="detalle-datos">
+                        <div><dt>Teléfono</dt><dd>{{seleccion.telefono}}</dd></div>
+                        <div><dt>Mail</dt><dd>{{seleccion.mails}}</dd></div>
+                        <div><dt>Necesidades abiertas</dt><dd>{{seleccion.necesidades}}</dd></div>
+                        <div><dt>Recibió en 3 meses</dt><dd>{{seleccion.recibioTxt}}</dd></div>
+                        <div><dt>Recibió en total</dt><dd>{{seleccion.totalRecibidas}} donaciones</dd></div>
+                    </dl>
+
+                    <h3 class="ranking-titulo seccion-ficha">Donaciones que recibió</h3>
+                    {{#if seleccion.hayRecibidas}}
+                        <ul class="lista-ficha">
+                            {{#each seleccion.recibidas}}
+                                <li>
+                                    <span>#{{donacionId}} · {{bien}} · {{cantidad}}</span>
+                                    <span class="badge {{badge}}">{{estado}}</span>
+                                </li>
+                            {{/each}}
+                        </ul>
+                    {{else}}
+                        <p class="vacio vacio-chico">Todavía no recibió donaciones.</p>
+                    {{/if}}
+
+                    <div class="acciones-ficha">
+                        <a href="/admin/donaciones?vista=otras&q={{seleccion.nombreUrl}}" class="boton-secundario">Ver sus donaciones</a>
+                    </div>
+
+                {{else}}
+                    <!-- ===== FICHA DEL DONANTE ===== -->
+                    <dl class="detalle-datos">
+                        <div><dt>Mail</dt><dd>{{seleccion.mail}}</dd></div>
+                        <div><dt>Teléfono</dt><dd>{{seleccion.telefono}}</dd></div>
+                        <div><dt>Contacto preferido</dt><dd>{{seleccion.medio}}</dd></div>
+                        <div><dt>Última actividad</dt><dd>{{seleccion.ultimaActividad}} <span class="chip {{seleccion.claseActividad}}">{{seleccion.hace}}</span></dd></div>
+                        <div><dt>Donaciones</dt><dd>{{seleccion.donaciones}}</dd></div>
+                    </dl>
+
+                    <h3 class="ranking-titulo seccion-ficha">Últimas donaciones</h3>
+                    {{#if seleccion.hayUltimas}}
+                        <ul class="lista-ficha">
+                            {{#each seleccion.ultimas}}
+                                <li>
+                                    <span>#{{donacionId}} · {{bien}} · {{cantidad}}</span>
+                                    <span class="badge {{badge}}">{{estado}}</span>
+                                </li>
+                            {{/each}}
+                        </ul>
+                    {{else}}
+                        <p class="vacio vacio-chico">Todavía no hizo donaciones.</p>
+                    {{/if}}
+
+                    <div class="acciones-ficha">
+                        <a href="/admin/donaciones/nueva?donanteId={{seleccion.id}}" class="boton-asignar">Registrar donación</a>
+                        <a href="/admin/donaciones?q={{seleccion.nombreUrl}}" class="boton-secundario">Ver sus donaciones</a>
+                    </div>
+                {{/if}}
+            </section>
+            {{/if}}
+        </div>
+    </div>
+
+    <script>
+        // ----- Filtros: el desplegable se aplica solo al elegir una opción -----
+        document.querySelectorAll('[data-filtro]').forEach(select => {
+            select.addEventListener('change', () => select.form.submit());
+        });
+
+        // ----- Ficha de la derecha: Esc o un clic afuera la cierran -----
+        const panel = document.getElementById('panel-resultados');
+
+        if (panel) {
+            function cerrarPanel() {
+                panel.remove();
+                document.querySelector('.asignacion').classList.remove('abierto');
+                document.querySelectorAll('.fila-elegida').forEach(f => f.classList.remove('fila-elegida'));
+                try {
+                    history.replaceState(null, '', panel.querySelector('[data-cerrar]').getAttribute('href'));
+                } catch (e) { /* si el navegador no deja cambiar la URL, no pasa nada */ }
+            }
+
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && panel.isConnected) cerrarPanel();
+            });
+
+            document.addEventListener('click', e => {
+                if (!panel.isConnected || panel.contains(e.target)) return;
+                if (!document.body.contains(e.target)) return;
+                if (e.target.closest('a, button, input, label, summary, select, textarea')) return;
+                if (window.getSelection().toString()) return;
+                cerrarPanel();
+            });
+        }
+    </script>
+{{/partial}}
+
+{{>templates/layout}}
