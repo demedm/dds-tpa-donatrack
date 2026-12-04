@@ -7,6 +7,26 @@ public class DonanteDTO {
 
   private Long id;
   private String nombreIdentificador;
+  private String tipoPersona;
+  private String mail;
+  private String telefono;
+  private String medioPreferido;
+  private String ultimaActividad;
+  private String rubro;
+
+  public String getTipoPersona() { return tipoPersona; }
+  public String getMail() { return mail; }
+  public String getTelefono() { return telefono; }
+  public String getMedioPreferido() { return medioPreferido; }
+  public String getUltimaActividad() { return ultimaActividad; }
+  public String getRubro() { return rubro; }
+
+  public void setTipoPersona(String tipoPersona) { this.tipoPersona = tipoPersona; }
+  public void setMail(String mail) { this.mail = mail; }
+  public void setTelefono(String telefono) { this.telefono = telefono; }
+  public void setMedioPreferido(String medioPreferido) { this.medioPreferido = medioPreferido; }
+  public void setUltimaActividad(String ultimaActividad) { this.ultimaActividad = ultimaActividad; }
+  public void setRubro(String rubro) { this.rubro = rubro; }
 
   public Long getId() {
     return id;

@@ -132,6 +132,12 @@ public class GrpcClientGestionDonacionesImplementation extends DonacionClient {
       DonanteDTO dto = new DonanteDTO();
       dto.setId(d.getId());
       dto.setNombreIdentificador(d.getNombreIdentificador());
+      dto.setTipoPersona(d.getTipoPersona());
+      dto.setMail(d.getMail());
+      dto.setTelefono(d.getTelefono());
+      dto.setMedioPreferido(d.getMedioPreferido());
+      dto.setUltimaActividad(d.getUltimaActividad());
+      dto.setRubro(d.getRubro());
       donantes.add(dto);
 
     }
@@ -261,6 +267,7 @@ public class GrpcClientGestionDonacionesImplementation extends DonacionClient {
       dto.setNecesita(p.getNecesita());
       dto.setUnidad(p.getUnidad());
       dto.setDonacionesTrimestre(p.getDonacionesTrimestre());
+      dto.setNecesidadesAbiertas(p.getNecesidadesAbiertas());
       dtos.add(dto);
     }
     return dtos;
