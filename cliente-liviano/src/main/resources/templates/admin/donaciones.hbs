@@ -473,6 +473,11 @@
             }));
         }
 
+        // ----- Filtros: los desplegables se aplican solos al elegir una opción -----
+        document.querySelectorAll('[data-filtro]').forEach(select => {
+            select.addEventListener('change', () => select.form.submit());
+        });
+
         // ----- Panel de la derecha -----
         const panel = document.getElementById('panel-resultados');
 
