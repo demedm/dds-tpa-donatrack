@@ -4,7 +4,6 @@ import ar.edu.utn.frba.dds.model.Entrega;
 import ar.edu.utn.frba.dds.model.EstadoEntrega;
 import ar.edu.utn.frba.dds.repositories.CamionRepositorio;
 import ar.edu.utn.frba.dds.repositories.EntregaRepositorio;
-import ar.edu.utn.frba.dds.repositories.UsuarioRepositorio;
 import ar.edu.utn.frba.dds.repositories.autenticacion.JwtRepositorio;
 import ar.edu.utn.frba.dds.repositories.autenticacion.Rol;
 import ar.edu.utn.frba.dds.scripts.dto.autenticacion.UsuarioLogueado;
@@ -87,7 +86,7 @@ public class GrpcServiceCamionImplementation extends CamionesServiceGrpc.Camione
 
   private boolean autorizado(String token) {
     UsuarioLogueado usuarioLogueado = JwtRepositorio.Instance.obtenerUsuario(token);
-    UsuarioRepositorio.Instance.buscarPorId(usuarioLogueado.getId());
+    // El rol viene firmado en el token: no hace falta que el admin exista en la base de logística.
     return usuarioLogueado.getRol() != Rol.ADMIN;
   }
 

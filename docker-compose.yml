@@ -5,6 +5,10 @@ services:
 
   db:
     image: mariadb:11
+    # Publicada solo hacia esta máquina (127.0.0.1), no hacia la red: sirve para correr donaciones
+    # y logística desde IntelliJ contra esta base. Entre contenedores se usa el nombre "db".
+    ports:
+      - "127.0.0.1:3306:3306"
     environment:
       MARIADB_ROOT_PASSWORD: ${DB_PASSWORD}
     volumes:
