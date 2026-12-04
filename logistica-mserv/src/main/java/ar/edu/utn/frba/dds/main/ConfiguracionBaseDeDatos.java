@@ -16,6 +16,9 @@ public class ConfiguracionBaseDeDatos {
     }
 
     WithSimplePersistenceUnit.configure(propiedades ->{
+      String host = System.getenv().getOrDefault("DB_HOST", "localhost");
+      propiedades.set("hibernate.connection.url", "jdbc:mariadb://" + host + ":3306/logistica");
+
      if(usuario != null && !usuario.isBlank()){
        propiedades.set("hibernate.connection.username", usuario);
 

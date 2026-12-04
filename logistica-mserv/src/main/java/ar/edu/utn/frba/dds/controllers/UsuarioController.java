@@ -120,12 +120,14 @@ public class UsuarioController {
     }).toList();
 
     // 4. Negociación de contenido con Accept header
-    String accept = ctx.header("Accept");
-
-    if (accept != null && accept.contains("text/html")) {
-      ctx.render("entregas-en-curso.hbs", Map.of("idUsuario", idUsuario, "enCurso", enCurso));
-    } else {
-      ctx.json(enCurso);
-    }
+    // LIMPIEZA-VISTAS-VIEJAS: la rama HTML (entregas-en-curso.hbs) era del boceto anterior al cliente liviano.
+    // String accept = ctx.header("Accept");
+    //
+    // if (accept != null && accept.contains("text/html")) {
+    //   ctx.render("entregas-en-curso.hbs", Map.of("idUsuario", idUsuario, "enCurso", enCurso));
+    // } else {
+    //   ctx.json(enCurso);
+    // }
+    ctx.json(enCurso);
   }
 }

@@ -14,6 +14,7 @@ import java.io.IOException;
 
 public class Router {
   public void configure(Javalin app) throws IOException, InterruptedException {
+    app.before(FiltroAutenticacion::exigir);
       WithSimplePersistenceUnit persistencia = new WithSimplePersistenceUnit() {};
       app.after("/necesidades", ctx -> persistencia.entityManager().clear());
       app.after("/necesidades/*", ctx -> persistencia.entityManager().clear());
@@ -30,9 +31,10 @@ public class Router {
     // app.put("/donaciones/{id}/estado", estadoEntregaController::cambiarEstado);
     //Vistas
 
-    app.get("/home", homeController::index);
-
-    app.get("/", ctx -> ctx.redirect("/home"));
+    // LIMPIEZA-VISTAS-VIEJAS: la página de inicio del servicio era del boceto anterior al cliente liviano.
+    // app.get("/home", homeController::index);
+    //
+    // app.get("/", ctx -> ctx.redirect("/home"));
 
     app.post("/necesidades/",necesidadController::crear);
     app.post("/necesidades/{id}/peticiones/",necesidadController::agregarPeticion);

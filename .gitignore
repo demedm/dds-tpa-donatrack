@@ -6,6 +6,7 @@
 
 # Secretos de Docker
 .env
+*.env
 
 # BlueJ files
 *.ctxt

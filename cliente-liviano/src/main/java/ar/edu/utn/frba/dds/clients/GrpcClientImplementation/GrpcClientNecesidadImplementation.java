@@ -15,14 +15,9 @@ import java.util.stream.Collectors;
 public class GrpcClientNecesidadImplementation extends DonacionClient {
 
     private final NecesidadServiceGrpc.NecesidadServiceBlockingStub stub;
-    private final ManagedChannel channel;
 
     public GrpcClientNecesidadImplementation() {
-        this.channel = ManagedChannelBuilder
-                .forAddress("localhost", 9090)
-                .usePlaintext()
-                .build();
-
+        // el canal (con DONACIONES_GRPC_HOST y DONACIONES_GRPC_PORT) lo crea DonacionClient
         this.stub = NecesidadServiceGrpc.newBlockingStub(channel);
     }
 
