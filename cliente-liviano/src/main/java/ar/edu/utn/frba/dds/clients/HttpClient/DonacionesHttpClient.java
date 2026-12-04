@@ -20,7 +20,8 @@ import java.util.UUID;
 
 public class DonacionesHttpClient {
   private final java.net.http.HttpClient client;
-  private final String baseUrl = "http://localhost:9001"; // El puerto de  donaciones-mserv
+  private final String baseUrl = System.getenv().getOrDefault("DONACIONES_HTTP_URL", "http://localhost:9001");
+  // El puerto de  donaciones-mserv
   private final ObjectMapper objectMapper;
 
   public DonacionesHttpClient() {

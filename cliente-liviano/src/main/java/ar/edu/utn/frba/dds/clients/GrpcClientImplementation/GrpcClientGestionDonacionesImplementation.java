@@ -19,8 +19,11 @@ public class GrpcClientGestionDonacionesImplementation  {
   private final ManagedChannel channel;
 
   public GrpcClientGestionDonacionesImplementation() {
+    String host = System.getenv().getOrDefault("DONACIONES_GRPC_HOST", "localhost");
+    int port = Integer.parseInt(System.getenv().getOrDefault("DONACIONES_GRPC_PORT", "9090"));
+
     this.channel = ManagedChannelBuilder
-        .forAddress("localhost", 9090)
+        .forAddress(host, port)
         .usePlaintext()
         .build();
 

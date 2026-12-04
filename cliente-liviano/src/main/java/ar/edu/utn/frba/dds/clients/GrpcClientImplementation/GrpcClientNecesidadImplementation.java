@@ -17,10 +17,13 @@ public class GrpcClientNecesidadImplementation {
     private final ManagedChannel channel;
 
     public GrpcClientNecesidadImplementation() {
+        String host = System.getenv().getOrDefault("DONACIONES_GRPC_HOST", "localhost");
+        int port = Integer.parseInt(System.getenv().getOrDefault("DONACIONES_GRPC_PORT", "9090"));
+
         this.channel = ManagedChannelBuilder
-                .forAddress("localhost", 9090)
-                .usePlaintext()
-                .build();
+            .forAddress(host, port)
+            .usePlaintext()
+            .build();
 
         this.stub = NecesidadServiceGrpc.newBlockingStub(channel);
     }
