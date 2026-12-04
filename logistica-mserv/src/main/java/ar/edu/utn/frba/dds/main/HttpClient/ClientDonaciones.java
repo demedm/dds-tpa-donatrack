@@ -21,6 +21,7 @@ public class ClientDonaciones {
       HttpRequest request = HttpRequest.newBuilder()
           .uri(URI.create(baseUrl + "/donaciones/" + idDonacion + "/estado"))
           .header("Content-Type", "application/json")
+          .header("X-Service-Token", System.getenv().getOrDefault("SERVICE_API_KEY", ""))
           .PUT(HttpRequest.BodyPublishers.ofString(jsonPayload))
           .build();
 
@@ -49,6 +50,7 @@ public class ClientDonaciones {
       HttpRequest request = HttpRequest.newBuilder()
           .uri(URI.create(baseUrl + "/donaciones/" + idDonacion + "/estado"))
           .header("Content-Type", "application/json")
+          .header("X-Service-Token", System.getenv().getOrDefault("SERVICE_API_KEY", ""))
           .PUT(HttpRequest.BodyPublishers.ofString(jsonPayload))
           .build();
 

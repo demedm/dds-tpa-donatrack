@@ -14,6 +14,7 @@ import java.io.IOException;
 
 public class Router {
   public void configure(Javalin app) throws IOException, InterruptedException {
+    app.before(FiltroAutenticacion::exigir);
       WithSimplePersistenceUnit persistencia = new WithSimplePersistenceUnit() {};
       app.after("/necesidades", ctx -> persistencia.entityManager().clear());
       app.after("/necesidades/*", ctx -> persistencia.entityManager().clear());
