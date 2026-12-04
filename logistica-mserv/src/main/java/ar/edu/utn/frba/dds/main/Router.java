@@ -18,8 +18,10 @@ public class Router {
     UsuarioController usuarioController = new UsuarioController();
 
     // DASHBOARD DE MONITOREO
-    app.get("/dashboard", ctx -> ctx.render("dashboard.hbs"));
-    app.get("/dashboard/camiones", dashboardController::listarCamiones);
+    // LIMPIEZA-VISTAS-VIEJAS: el panel de monitoreo propio del servicio; el panel de logística
+    // ahora está en el cliente liviano (/admin/logistica). Confirmar con el grupo antes de borrar.
+    // app.get("/dashboard", ctx -> ctx.render("dashboard.hbs"));
+    // app.get("/dashboard/camiones", dashboardController::listarCamiones);
     // app.post("/camiones/{patente}/telemetria", monitoreoController::recepcionarTelemetria);
 
     // CRUD CALLBACK
