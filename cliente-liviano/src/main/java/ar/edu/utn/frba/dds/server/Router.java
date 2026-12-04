@@ -66,6 +66,8 @@ public class Router {
     app.before("/necesidades", new RolMiddleware(Rol.BENEFICIARIO)::validarPermisos);
     app.before("/necesidades/*", new RolMiddleware(Rol.BENEFICIARIO)::validarPermisos);
     app.get("/necesidades", necesidadController::showNecesidades);
+    app.get("/necesidades/agregar-mail", necesidadController::mostrarFormularioAgregarMail);
+    app.post("/necesidades/agregar-mail", necesidadController::agregarMail);
     app.get("/necesidades/nueva", necesidadController::mostrarFormularioCrear);
     app.get("/necesidades/{id}", necesidadController::showNecesidad);
     app.post("/necesidades", necesidadController::crearNecesidadConPeticiones);
@@ -73,6 +75,7 @@ public class Router {
     app.post("/necesidades/{id}/adjuntos", necesidadController::subirAdjunto);
     app.post("/necesidades/nueva/agregar-item", necesidadController::agregarItemBorrador);
     app.post("/necesidades/nueva/quitar-item/{index}", necesidadController::quitarItemBorrador);
+
 
     // las rutas comentadas son para poder ver las vistas sin loggear
     app.before("/usuarios/*", this::autenticados);

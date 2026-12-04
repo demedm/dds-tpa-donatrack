@@ -19,28 +19,23 @@
 
             <div class="panel-card">
                 <h2>Envíos asignados en traslado</h2>
-                <div class="tabla-wrapper">
-                    <table class="tabla-datos">
-                        <thead>
-                        <tr>
-                            <th>ID Entrega</th>
-                            <th>ID Donación</th>
-                            <th>Dirección Destino</th>
-                            <th>Estado</th>
-                        </tr>
-                        </thead>
-                        <tbody>
+
+                {{#if enCurso}}
+                    <div class="cards-grid cards-grid-compact">
                         {{#each enCurso}}
-                            <tr>
-                                <td>#{{this.id}}</td>
-                                <td>#{{this.donacionId}}</td>
-                                <td>{{this.direccion}}</td>
-                                <td><span class="badge badge-done">{{this.estado}}</span></td>
-                            </tr>
+                            <article class="card-item">
+                                <div class="card-item-top">
+                                    <span class="card-id">Entrega #{{this.id}}</span>
+                                    <span class="badge badge-done">{{this.estado}}</span>
+                                </div>
+                                <p class="card-subdato">Donación asociada: <strong>#{{this.donacionId}}</strong></p>
+                                <p class="card-direccion">📍 {{this.direccion}}</p>
+                            </article>
                         {{/each}}
-                        </tbody>
-                    </table>
-                </div>
+                    </div>
+                {{else}}
+                    <p class="sin-adjuntos">No tenés envíos en traslado en este momento.</p>
+                {{/if}}
             </div>
 
             <div class="panel-card">

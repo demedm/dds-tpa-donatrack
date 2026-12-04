@@ -7,82 +7,100 @@
         <div class="panel-header-inner">
             <div>
                 <a class="link-volver" href="/necesidades">← Volver a mis necesidades</a>
+                <h1 class="panel-titulo">Publicar nueva necesidad</h1>
             </div>
         </div>
     </section>
 
-    <div class="panel-card">
-        <h2>Publicar nueva necesidad</h2>
+    <section class="panel-cuerpo">
+        <div class="panel-contenedor">
+            <div class="panel-card">
+                <h2>Datos generales</h2>
 
-        <form action="/necesidades" method="post" class="form-grid">
-            <div class="campo-grupo">
-                <label>Descripción:</label>
-                <input type="text" name="descripcion" value="{{borradorDescripcion}}" placeholder="Ej: Bebidas para comedor">
-            </div>
+                <form action="/necesidades" method="post" class="form-necesidad">
+                    <div class="form-grid">
+                        <div class="campo-grupo">
+                            <label>Descripción:</label>
+                            <input type="text" name="descripcion" value="{{borradorDescripcion}}" placeholder="Ej: Bebidas para comedor">
+                        </div>
 
-            <div class="campo-grupo">
-                <label>¿Queres que se repita? Decinos cada cuando</label>
-                <select name="diasRecurrencia">
-                        <option value="">No, es por única vez</option>
-                        <option value="7" {{#if es7}}selected{{/if}}>Semanal</option>
-                        <option value="15" {{#if es15}}selected{{/if}}>Quincenal</option>
-                        <option value="30" {{#if es30}}selected{{/if}}>Mensual</option>
-                        <option value="60" {{#if es60}}selected{{/if}}>Bimestral</option>
-                </select>
-            </div>
-
-            <h3>Agregar ítems a la necesidad</h3>
-
-            <div class="campo-grupo">
-                <div>
-                    <label>Para que sepamos que necesitas, ayudanos a filtrar:</label>
-                    <select name="categoriaSeleccionada">
-                        <option value="" disabled selected>-- Elegi una categoria --</option>
-                        {{#each categorias}}
-                            <option value="{{this}}">{{this}}</option>
-                        {{/each}}
-                    </select>
-                </div>
-                <button type="submit" formaction="/necesidades/nueva/filtrar" formnovalidate>
-                    Busca dentro de esa categoria
-                </button>
-            </div>
-
-            {{#if subcategorias}}
-                <div class="campo-grupo">
-                    <div>
-                        <label>Ítem / Subcategoría ({{categoriaActual}}):</label>
-                        <select name="subclase">
-                            {{#each subcategorias}}
-                                <option value="{{nombre}}">{{nombre}} ({{unidad}})</option>
-                            {{/each}}
-                        </select>
+                        <div class="campo-grupo">
+                            <label>¿Querés que se repita? Decinos cada cuánto</label>
+                            <select name="diasRecurrencia">
+                                <option value="">No, es por única vez</option>
+                                <option value="7" {{#if es7}}selected{{/if}}>Semanal</option>
+                                <option value="15" {{#if es15}}selected{{/if}}>Quincenal</option>
+                                <option value="30" {{#if es30}}selected{{/if}}>Mensual</option>
+                                <option value="60" {{#if es60}}selected{{/if}}>Bimestral</option>
+                            </select>
+                        </div>
                     </div>
-                    <div>
-                        <label>Cantidad:</label>
-                        <input type="number" name="cantidadRequerida" min="0" step="1" placeholder="Ej: 10">
-                    </div>
-                    <button type="submit" formaction="/necesidades/nueva/agregar-item" formnovalidate>
-                        + Agregar petición
-                    </button>
-                </div>
-            {{/if}}
 
-            {{#if peticionesBorrador}}
-                <h4>Peticiones cargadas:</h4>
-                <ul>
-                    {{#each peticionesBorrador}}
-                        <li>
-                            <strong>{{subclase}}</strong> — Cantidad: {{cantidadEntera}}
-                            <button type="submit" formaction="/necesidades/nueva/quitar-item/{{@index}}" formnovalidate>
-                                Quitar
+                    <div class="bloque-seccion-form">
+                        <h3>Agregar ítems a la necesidad</h3>
+
+                        <div class="fila-inline">
+                            <div class="campo-grupo">
+                                <label>Para que sepamos qué necesitás, ayudanos a filtrar:</label>
+                                <select name="categoriaSeleccionada">
+                                    <option value="" disabled selected>-- Elegí una categoría --</option>
+                                    {{#each categorias}}
+                                        <option value="{{this}}">{{this}}</option>
+                                    {{/each}}
+                                </select>
+                            </div>
+                            <button type="submit" formaction="/necesidades/nueva/filtrar" formnovalidate class="btn-secundario">
+                                Buscar dentro de esa categoría
                             </button>
-                        </li>
-                    {{/each}}
-                </ul>
-            {{/if}}
-            <button type="submit" class="btn-primario">Crear necesidad</button>
-        </form>
-    </div>
+                        </div>
+
+                        {{#if subcategorias}}
+                            <div class="fila-inline fila-subcategoria">
+                                <div class="campo-grupo">
+                                    <label>Ítem / Subcategoría ({{categoriaActual}}):</label>
+                                    <select name="subclase">
+                                        {{#each subcategorias}}
+                                            <option value="{{nombre}}">{{nombre}} ({{unidad}})</option>
+                                        {{/each}}
+                                    </select>
+                                </div>
+                                <div class="campo-grupo campo-cantidad">
+                                    <label>Cantidad:</label>
+                                    <input type="number" name="cantidadRequerida" min="0" step="1" placeholder="Ej: 10">
+                                </div>
+                                <button type="submit" formaction="/necesidades/nueva/agregar-item" formnovalidate class="btn-secundario">
+                                    + Agregar petición
+                                </button>
+                            </div>
+                        {{/if}}
+                    </div>
+
+                    {{#if peticionesBorrador}}
+                        <div class="bloque-seccion-form">
+                            <h4>Peticiones cargadas:</h4>
+                            <div class="borrador-lista">
+                                {{#each peticionesBorrador}}
+                                    <div class="borrador-item">
+                                        <div>
+                                            <strong>{{subclase}}</strong>
+                                            <span class="borrador-cantidad">Cantidad: {{cantidadEntera}}</span>
+                                        </div>
+                                        <button type="submit" formaction="/necesidades/nueva/quitar-item/{{@index}}" formnovalidate class="btn-quitar">
+                                            Quitar
+                                        </button>
+                                    </div>
+                                {{/each}}
+                            </div>
+                        </div>
+                    {{/if}}
+
+                    <div class="form-acciones-final">
+                        <button type="submit" class="btn-primario">Crear necesidad</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
 {{/partial}}
+
 {{>templates/layout}}

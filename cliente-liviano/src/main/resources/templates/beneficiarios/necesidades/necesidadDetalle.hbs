@@ -1,6 +1,7 @@
 {{#partial "estilos"}}
     <link rel="stylesheet" href="/assets/css/beneficiarios.css">
 {{/partial}}
+
 {{#partial "contenido"}}
 
     <section class="panel-header">
@@ -29,39 +30,42 @@
 
             <div class="panel-card">
                 <h2>Peticiones de la necesidad</h2>
-                <div class="tabla-wrapper">
-                    <table class="tabla-datos">
-                        <thead>
-                        <tr>
-                            <th>Pedido</th>
-                            <th>Cantidad solicitada</th>
-                            <th>Cantidad recibida</th>
-                            <th>Cubierta</th>
-                        </tr>
-                        </thead>
-                        <tbody>
+
+                {{#if necesidad.peticiones}}
+                    <div class="cards-grid cards-grid-compact">
                         {{#each necesidad.peticiones}}
-                            <tr>
-                                <td><strong>{{this.subclase}}</strong></td>
-                                <td>{{this.cantidadRequeridaEntera}}</td>
-                                <td>{{this.cantidadRecibidaEntera}}</td>
-                                <td>
+                            <article class="card-item {{#if this.estaCubierta}}card-cubierta{{/if}}">
+                                <div class="card-item-top">
+                                    <h3 class="card-item-titulo">{{this.subclase}}</h3>
                                     {{#if this.estaCubierta}}
-                                        <span class="badge badge-done">Sí</span>
+                                        <span class="badge badge-done">Cubierta</span>
                                     {{else}}
-                                        <span class="badge badge-pending">No</span>
+                                        <span class="badge badge-pending">Pendiente</span>
                                     {{/if}}
-                                </td>
-                            </tr>
+                                </div>
+
+                                <div class="card-metricas">
+                                    <div class="metrica-dato">
+                                        <span class="metrica-label">Solicitada</span>
+                                        <strong class="metrica-valor">{{this.cantidadRequeridaEntera}}</strong>
+                                    </div>
+                                    <div class="metrica-dato">
+                                        <span class="metrica-label">Recibida</span>
+                                        <strong class="metrica-valor">{{this.cantidadRecibidaEntera}}</strong>
+                                    </div>
+                                </div>
+                            </article>
                         {{/each}}
-                        </tbody>
-                    </table>
-                </div>
+                    </div>
+                {{else}}
+                    <p class="sin-adjuntos">Esta necesidad no tiene peticiones cargadas.</p>
+                {{/if}}
             </div>
 
             <div class="panel-card">
                 <h2>Adjuntos</h2>
-                <p class="panel-subtitulo">Subinos una foto de la recepción de tu entrega! Nos sirve para verificar que te llegó bien y que más gente vea el trabajo que hacemos!</p>
+                <p class="panel-subtitulo">¡Subinos una foto de la recepción de tu entrega! Nos sirve para verificar que te llegó bien y que más gente vea el trabajo que hacemos.</p>
+
                 {{#if necesidad.adjuntos}}
                     <div class="adjuntos-lista">
                         {{#each necesidad.adjuntos}}
@@ -75,7 +79,7 @@
                 {{/if}}
 
                 <form id="form-foto" method="POST" action="/necesidades/{{necesidad.id}}/adjuntos" class="form-upload">
-                    <input type="file" id="foto" required>
+                    <input type="file" id="foto" class="input-archivo" required>
                     <input type="hidden" name="url" id="url">
                     <button type="submit" class="btn-primario">Subir imagen</button>
                 </form>

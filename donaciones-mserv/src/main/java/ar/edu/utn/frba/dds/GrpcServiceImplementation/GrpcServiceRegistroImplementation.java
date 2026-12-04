@@ -117,7 +117,7 @@ public class GrpcServiceRegistroImplementation extends RegistroServiceGrpc.Regis
 
       EntidadBeneficiaria entidad = new EntidadBeneficiaria(
               request.getDireccion(),
-              List.of(new Mail(request.getMailContacto())),
+              request.getMailContacto(),
               request.getRazonSocial(),
               new Telefono(request.getTelefonoBeneficiario()),
               request.getTipo());

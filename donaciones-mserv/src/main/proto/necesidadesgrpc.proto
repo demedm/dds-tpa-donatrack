@@ -11,6 +11,8 @@ service NecesidadService {
   rpc AgregarAdjunto (AgregarAdjuntoRequest) returns (OperacionNecesidadResponse);
   rpc ObtenerCategorias (CategoriasRequest) returns (CategoriasResponse);
   rpc ObtenerSubcategorias (SubcategoriasRequest) returns (SubcategoriasResponse);
+  rpc AgregarMail(AgregarMailRequest) returns (AgregarMailResponse);
+
 
 }
 
@@ -102,4 +104,14 @@ message SubcategoriaProto{
 }
 message SubcategoriasResponse {
   repeated SubcategoriaProto subcategorias = 1;
+}
+
+message AgregarMailResponse {
+  bool exito = 1;
+  string mensaje = 2;
+}
+
+message AgregarMailRequest{
+  int64 entidadId = 1;
+  string email =2;
 }
