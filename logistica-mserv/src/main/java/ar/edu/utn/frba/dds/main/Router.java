@@ -10,6 +10,8 @@ import io.javalin.Javalin;
 
 public class Router {
   public void configure(Javalin app) {
+    app.before(FiltroAutenticacion::exigir);
+
     MonitoreoController monitoreoController = new MonitoreoController();
     CamionController camionController = new CamionController();
     RutaController rutaController = new RutaController();

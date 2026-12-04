@@ -48,13 +48,14 @@ public class LogisticaHttpClient {
     }
   }
 
-  public HttpResponse<String> registrarCamion(CamionRequest camion) {
+  public HttpResponse<String> registrarCamion(CamionRequest camion, String token) {
     try {
       String body = objectMapper.writeValueAsString(camion);
 
       HttpRequest request = HttpRequest.newBuilder()
           .uri(URI.create(baseUrl + "/camiones"))
           .header("Content-Type", "application/json")
+          .header("Authorization", "Bearer " + token)
           .POST(HttpRequest.BodyPublishers.ofString(body))
           .build();
 
