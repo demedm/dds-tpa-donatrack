@@ -39,6 +39,7 @@ body:has(.hero) .header.header-scrolled {
     font-size: 2.75rem;
     line-height: 1.15;
     margin-bottom: 1rem;
+    font-family: var(--font-tittles);
 }
 
 .hero-texto {
@@ -67,6 +68,7 @@ body:has(.hero) .header.header-scrolled {
     border: 2px solid #ffffff;
     backdrop-filter: blur(4px);
     transition: all 0.2s ease;
+    font-family: var(--font-main);
 }
 
 .boton-secundario:hover {
