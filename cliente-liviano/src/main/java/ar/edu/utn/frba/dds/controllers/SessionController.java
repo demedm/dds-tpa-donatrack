@@ -118,26 +118,6 @@ public class SessionController {
       }
     }
 
-    /*
-    RegistroRequest request = new RegistroRequest(nombre, mail, password, rol);
-
-    // Datos adicionales según el rol
-    if ("DONANTE".equals(rol)) {
-
-      request.setTipoPersona(ctx.formParam("tipoPersona"));
-      request.setNombreIdentificador(ctx.formParam("nombreIdentificador"));
-      request.setMailDonante(ctx.formParam("mailDonante"));
-      request.setTelefonoDonante(ctx.formParam("telefonoDonante"));
-      request.setMedioPreferido(ctx.formParam("medioPreferido"));
-
-    } else if ("BENEFICIARIO".equals(rol)) {
-
-      request.setRazonSocial(ctx.formParam("razonSocial"));
-      request.setDireccion(ctx.formParam("direccion"));
-      request.setMailContacto(ctx.formParam("mailContacto"));
-      request.setTelefonoBeneficiario(ctx.formParam("telefonoBeneficiario"));
-    }
-    */
     try {
       //HttpResponse<String> response = new DonacionesHttpClient()
       //    .registrarUsuario(request);
@@ -158,8 +138,7 @@ public class SessionController {
       e.printStackTrace();
       modelo.put("error", "No fue posible comunicarse con el servidor.");
     }
-
-    // ctx.render("public/registro-donacion-persona.hbs", modelo);
+    ctx.redirect("/login?registro=exitoso");
   }
 
   public void validarAutenticacion(@NotNull Context ctx) {
@@ -193,6 +172,7 @@ public class SessionController {
   }
 
   public void registrarPersona(Context ctx) {
+
     String password = ctx.formParam("password");
     if (password == null || !password.equals(ctx.formParam("confirmarPassword"))) {
       ctx.render("public/registro-persona.hbs", Map.of("error", "Las contraseñas no coinciden."));
@@ -215,6 +195,7 @@ public class SessionController {
     String fechaNacimiento = "";
     String direccion = Objects.requireNonNullElse(ctx.formParam("direccion"), "");
     String dni = Objects.requireNonNullElse(ctx.formParam("dni"), "");
+
     if (!esJuridica) {
       String fechaNacStr = ctx.formParam("fechaNacimiento");
       try {
@@ -228,6 +209,12 @@ public class SessionController {
         ctx.render("public/registro-persona.hbs", Map.of("error", "Fecha de nacimiento inválida."));
         return;
       }
+    }
+    if (faltaAlguno(email, password, medioPreferido, dni, direccion, telefono)
+            || (esJuridica && razonSocial.isBlank())
+            || (!esJuridica && faltaAlguno(nombre, apellido, fechaNacimiento))) {
+      ctx.render("public/registro-persona.hbs", Map.of("error", "Completá todos los campos obligatorios."));
+      return;
     }
     try {
       RegistroResponse response = new GrpcClientRegistroImplementation().registrarPersona(
@@ -246,6 +233,7 @@ public class SessionController {
       );
 
       if (response.getExito()) {
+
         ctx.redirect("/login?registro=exitoso");
         return;
       }
@@ -282,6 +270,13 @@ public class SessionController {
       ctx.render("public/registro-entidad.hbs",
               Map.of("error", "No fue posible comunicarse con el servidor."));
     }
+  }
+
+  private boolean faltaAlguno(String... campos) {
+    for (String c : campos) {
+      if (c == null || c.isBlank()) return true;
+    }
+    return false;
   }
 
 }

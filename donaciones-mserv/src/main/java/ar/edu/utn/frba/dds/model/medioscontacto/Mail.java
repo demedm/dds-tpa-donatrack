@@ -30,6 +30,10 @@ public class Mail implements MedioContacto {
     this.direccionMail = direccionCasilla;
   }
 
+  public String getDireccionMail(){
+    return this.direccionMail;
+  }
+
   @Override
   public String getMedioContacto() {
     return direccionMail;

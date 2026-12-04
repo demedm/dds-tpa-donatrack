@@ -92,6 +92,12 @@ public class GrpcServiceRegistroImplementation extends RegistroServiceGrpc.Regis
 
       UsuariosRepositorio.Instance.registrarUsuarioDeDonante(usuario, donante);
 
+      try {
+        EventoNotificacionService.Instance.notificarBienvenida(donante);
+      } catch (Exception e) {
+        System.err.println("[Bienvenida] No se pudo notificar: " + e.getMessage());
+      }
+
       responder(responseObserver, true, "Registro exitoso.");
     } catch (MailAlreadyRegisteredException e) {
       responder(responseObserver, false, e.getMessage());
@@ -111,7 +117,7 @@ public class GrpcServiceRegistroImplementation extends RegistroServiceGrpc.Regis
 
       EntidadBeneficiaria entidad = new EntidadBeneficiaria(
               request.getDireccion(),
-              List.of(new Mail(request.getMailContacto())),
+              request.getMailContacto(),
               request.getRazonSocial(),
               new Telefono(request.getTelefonoBeneficiario()),
               request.getTipo());

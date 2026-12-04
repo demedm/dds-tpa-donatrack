@@ -1,7 +1,10 @@
 package ar.edu.utn.frba.dds.controllers;
 
 import ar.edu.utn.frba.dds.clients.GrpcClientImplementation.GrpcClientNecesidadImplementation;
+import ar.edu.utn.frba.dds.clients.GrpcClientImplementation.GrpcClientRegistroImplementation;
 import ar.edu.utn.frba.dds.dto.*;
+import ar.edu.utn.frba.dds.grpc.AgregarMailResponse;
+import com.registroServicegrpc.grpc.RegistroResponse;
 import io.grpc.StatusRuntimeException;
 import io.javalin.http.BadRequestResponse;
 import io.javalin.http.Context;
@@ -201,5 +204,45 @@ public class NecesidadController {
     }
 
     ctx.redirect("/necesidades/" + id);
+  }
+
+  public void mostrarFormularioAgregarMail(Context ctx){
+    Map<String, Object> modelo = new HashMap<>();
+    if ("exitoso".equals(ctx.queryParam("registro"))) {
+      modelo.put("exito", "Mail de contacto agregado correctamente.");
+    }
+
+    ctx.render("beneficiarios/necesidades/agregar-mail-contacto.hbs", modelo);
+  }
+
+  public void agregarMail(Context ctx) {
+    UsuarioLogueado usuarioLogueado = ctx.attribute("usuarioLogueado");
+    if (usuarioLogueado == null) {
+      ctx.redirect("/login");
+      return;
+    }
+    String mail = ctx.formParam("email");
+    if (mail == null || mail.isBlank()) {
+      ctx.render("beneficiarios/necesidades/agregar-mail-contacto.hbs",
+              Map.of("error", "Ingresá un email válido."));
+      return;
+    }
+    Long entidadId = usuarioLogueado.getId();
+    try {
+      AgregarMailResponse response = new GrpcClientNecesidadImplementation().agregarMail(
+              entidadId,
+              mail.trim()
+      );
+      if (response.getExito()) {
+        ctx.redirect("/necesidades/agregar-mail?registro=exitoso");
+        return;
+      }
+      ctx.render("beneficiarios/necesidades/agregar-mail-contacto.hbs",
+              Map.of("error", response.getMensaje()));
+    } catch (Exception e) {
+      e.printStackTrace();
+      ctx.render("beneficiarios/necesidades/agregar-mail-contacto.hbs",
+              Map.of("error", "No fue posible comunicarse con el servidor."));
+    }
   }
 }

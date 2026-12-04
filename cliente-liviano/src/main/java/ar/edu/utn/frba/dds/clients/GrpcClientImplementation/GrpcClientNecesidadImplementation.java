@@ -102,6 +102,14 @@ public class GrpcClientNecesidadImplementation {
         }
     }
 
+    public AgregarMailResponse agregarMail (Long entidadId,String email){
+        return stub.agregarMail(
+                AgregarMailRequest.newBuilder()
+                        .setEntidadId(entidadId)
+                        .setEmail(email)
+                        .build());
+    }
+
     public List<SubcategoriaDTO> obtenerSubcategorias(String categoria){
         try{
             SubcategoriasResponse response = stub.obtenerSubcategorias(SubcategoriasRequest.newBuilder()
