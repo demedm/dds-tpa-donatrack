@@ -12,6 +12,33 @@ public class EntidadDTO {
     private String direccion;
     private List<String> mails = List.of();
     private String telefono;
+    private String necesita;
+    private String unidad;
+    private int donacionesTrimestre;
+
+    public String getNecesita() {
+        return necesita;
+    }
+
+    public void setNecesita(String necesita) {
+        this.necesita = necesita;
+    }
+
+    public String getUnidad() {
+        return unidad;
+    }
+
+    public void setUnidad(String unidad) {
+        this.unidad = unidad;
+    }
+
+    public int getDonacionesTrimestre() {
+        return donacionesTrimestre;
+    }
+
+    public void setDonacionesTrimestre(int donacionesTrimestre) {
+        this.donacionesTrimestre = donacionesTrimestre;
+    }
 
     public Long getId() {
         return id;

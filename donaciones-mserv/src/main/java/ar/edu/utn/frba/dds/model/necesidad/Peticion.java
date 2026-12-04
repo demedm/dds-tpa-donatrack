@@ -67,7 +67,11 @@ public class Peticion {
 
   // Para el matchmaking: lo recibido más lo que viene en camino todavía no alcanza
   public boolean faltaAsignar() {
-    return cantidadRecibida.add(cantidadComprometida).compareTo(cantidadRequerida) < 0;
+    return faltante().signum() > 0;
+  }
+
+  public BigDecimal faltante(){
+    return cantidadRequerida.subtract(cantidadRecibida).subtract(cantidadComprometida).max(BigDecimal.ZERO);
   }
 
   public String getSubclase(){
@@ -97,4 +101,6 @@ public class Peticion {
   public void setNecesidad(Necesidad necesidad) {
     this.necesidad = necesidad;
   }
+
+
 }

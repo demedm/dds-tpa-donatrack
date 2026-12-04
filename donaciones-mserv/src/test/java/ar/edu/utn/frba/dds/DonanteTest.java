@@ -39,7 +39,7 @@ public class DonanteTest implements SimplePersistenceTest {
     persona.setTelefono(new Telefono("1122334455"));
     persona.setIdentificacion(new Identificacion(TipoDocumento.DNI, "12345678"));
     persona.setEdad(30);
-    persona.setGenero(Genero.MUJER);
+    persona.setGenero(Genero.FEMENINO);
     persona.setDireccionActual("Calle Falsa 123");
     return persona;
   }
