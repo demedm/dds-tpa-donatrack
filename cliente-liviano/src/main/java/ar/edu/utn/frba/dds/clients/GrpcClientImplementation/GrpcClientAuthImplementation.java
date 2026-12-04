@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.clients.GrpcClientImplementation;
 
+import ar.edu.utn.frba.dds.clients.GrpcClientImplementation.GrpcClient.DonacionClient;
 import ar.edu.utn.frba.dds.grpc.PlanificacionServiceGrpc;
 import com.authServicegrpc.grpc.AuthServiceGrpc;
 import com.authServicegrpc.grpc.LoginRequest;
@@ -7,13 +8,11 @@ import com.authServicegrpc.grpc.LoginResponse;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
 
-public class GrpcClientAuthImplementation {
+public class GrpcClientAuthImplementation extends DonacionClient {
 
   private final AuthServiceGrpc.AuthServiceBlockingStub stub;
 
   public GrpcClientAuthImplementation() {
-    String host = System.getenv().getOrDefault("DONACIONES_GRPC_HOST", "localhost");
-    int port = Integer.parseInt(System.getenv().getOrDefault("DONACIONES_GRPC_PORT", "9090"));
 
     ManagedChannel channel = ManagedChannelBuilder
         .forAddress(host, port)

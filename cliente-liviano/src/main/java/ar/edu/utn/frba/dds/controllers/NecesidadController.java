@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.controllers;
 import ar.edu.utn.frba.dds.clients.GrpcClientImplementation.GrpcClientNecesidadImplementation;
 import ar.edu.utn.frba.dds.dto.NecesidadDto;
 import ar.edu.utn.frba.dds.dto.UsuarioLogueado;
+import ar.edu.utn.frba.dds.server.Server;
 import io.grpc.StatusRuntimeException;
 import io.javalin.http.BadRequestResponse;
 import io.javalin.http.Context;
@@ -15,7 +16,8 @@ import java.util.Map;
 
 public class NecesidadController {
 
-  private final GrpcClientNecesidadImplementation grpcNecesidadClient = new GrpcClientNecesidadImplementation();
+  private final GrpcClientNecesidadImplementation grpcNecesidadClient =
+      Server.getClientNecesidad();
 
   private Map<String, Object> crearModeloBase(UsuarioLogueado usuarioLogueado) {
     Map<String, Object> model = new HashMap<>();

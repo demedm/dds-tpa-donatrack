@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.monitoreoServiceGrpc.grpc";
+
+service MonitoreoService {
+  rpc SuscripcionUbicaciones (SuscripcionUbicacionesRequest) returns (stream UbicacionCamionEvento);
+}
+
+message SuscripcionUbicacionesRequest {
+  string token = 1;
+  repeated string patentes = 2;   // vacío = todos los camiones
+}
+
+message UbicacionCamionEvento {
+  string patente = 1;
+  double latitud = 2;
+  double longitud = 3;
+  string timestamp = 4;
+}

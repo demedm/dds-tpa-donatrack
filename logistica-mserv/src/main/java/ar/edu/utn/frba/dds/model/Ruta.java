@@ -38,6 +38,12 @@ public class Ruta {
     this.estado = EstadoRuta.NO_INICIADA;
   }
 
+  public Ruta(List<Entrega> entregas, Camion camion) {
+    this.entregas = entregas;
+    this.estado = EstadoRuta.NO_INICIADA;
+    this.camion = camion;
+  }
+
   public Ruta() {
     this.estado = EstadoRuta.NO_INICIADA;
   }
@@ -66,6 +72,9 @@ public class Ruta {
   }
 
   public void iniciarRuta() {
+    if (estado != EstadoRuta.NO_INICIADA) {
+      throw new RuntimeException("No se puede iniciar esta ruta");
+    }
     estado = EstadoRuta.EN_CURSO;
     if (camion != null) {
       camion.iniciarRuta();
@@ -114,10 +123,11 @@ public class Ruta {
   }
 
   public void asignarCamion(Camion camion) {
-    this.camion = camion;
     if (camion != null) {
-      camion.asignarRuta();
+      throw new RuntimeException("No se puede asignar camión a esta ruta, ya tiene camión asignado");
     }
+    this.camion = camion;
+    camion.asignarRuta();
   }
 
   public void setCamion(Camion camion) {

@@ -5,9 +5,13 @@ import ar.edu.utn.frba.dds.model.EstadoEntrega;
 import ar.edu.utn.frba.dds.model.EstadoRuta;
 import ar.edu.utn.frba.dds.model.Ruta;
 import ar.edu.utn.frba.dds.model.fallaentrega.MotivoFallo;
+import ar.edu.utn.frba.dds.model.monitoreo.Deposito;
+import ar.edu.utn.frba.dds.repositories.CamionRepositorio;
 import ar.edu.utn.frba.dds.repositories.EntregaRepositorio;
 import ar.edu.utn.frba.dds.repositories.RutaRepositorio;
+import ar.edu.utn.frba.dds.repositories.monitoreo.MonitoreoRepositorio;
 import ar.edu.utn.frba.dds.scripts.dto.RutaDto;
+import com.monitoreoServiceGrpc.grpc.UbicacionCamionEvento;
 import io.javalin.http.Context;
 import ar.edu.utn.frba.dds.model.Camion;
 import java.time.LocalDateTime;
@@ -149,19 +153,35 @@ public class RutaController {
   }
 
   public void iniciarRuta(Context ctx) {
+    String patente = ctx.pathParam("patente");
+    Camion camion = CamionRepositorio.Instance.buscarPorPatente(patente);
+    if (camion == null) {
+      ctx.status(404).result("Camión no encontrado, revisar patente");
+    }
     Long idRuta = Long.parseLong(ctx.pathParam("id"));
     Ruta ruta = RutaRepositorio.Instance.buscarPorId(idRuta);
-
     if (ruta == null) {
       ctx.status(404).result("Ruta no encontrada");
       return;
+    } else if (ruta.getEstado() != EstadoRuta.NO_INICIADA) {
+      ctx.status(403).result("La ruta ya está iniciada o finalizada");
     }
     ruta.iniciarRuta();
+    RutaRepositorio.Instance.actualizar(ruta);
     if (ruta.getEntregas() != null) {
       for (Entrega entrega : ruta.getEntregas()) {
         cliente.notificarInicioDeRuta(entrega, ruta);
       }
     }
+
+    Deposito deposito = MonitoreoRepositorio.Instance.buscarPrincipal();
+    UbicacionCamionEvento ubicacion = UbicacionCamionEvento.newBuilder()
+        .setPatente(ruta.getCamion().getPatente())
+        .setLatitud(deposito.getLatitud())
+        .setLongitud(deposito.getLongitud())
+        .setTimestamp(LocalDateTime.now().toString())
+        .build();
+    MonitoreoRepositorio.Instance.publicar(ubicacion);
 
     ctx.status(200).result("Ruta iniciada. Notificaciones despachadas a Donaciones.");
   }

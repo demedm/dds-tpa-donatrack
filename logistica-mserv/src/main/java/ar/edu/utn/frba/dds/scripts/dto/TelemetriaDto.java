@@ -1,6 +1,9 @@
 package ar.edu.utn.frba.dds.scripts.dto;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 
 public class TelemetriaDto {
   private String patente;
@@ -46,8 +49,10 @@ public class TelemetriaDto {
     return timestampReporte;
   }
 
-  public void setTimestampReporte(LocalDateTime timestampReporte) {
-    this.timestampReporte = timestampReporte;
+  // considero: "yyyy-MM-dd HH:mm:ss"
+  public void setTimestampReporte(String timeStampStr) {
+    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    this.timestampReporte = LocalDateTime.parse(timeStampStr, formatter);
   }
 
 }

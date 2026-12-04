@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.clients.GrpcClientImplementation;
 
+import ar.edu.utn.frba.dds.clients.GrpcClientImplementation.GrpcClient.LogisticaClient;
 import ar.edu.utn.frba.dds.dto.DepositoRequest;
 import ar.edu.utn.frba.dds.grpc.ActualizarUbicacionRequest;
 import ar.edu.utn.frba.dds.grpc.DepositoResponse;
@@ -24,7 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-public class GrpcClientLogisticaImplementation {
+public class GrpcClientLogisticaImplementation extends LogisticaClient {
 
     private final PlanificacionServiceGrpc.PlanificacionServiceBlockingStub stub;
     private static final String TOKEN_SERVICIO = System.getenv().getOrDefault("SERVICE_API_KEY", "");

@@ -20,7 +20,7 @@ public class Router {
     // DASHBOARD DE MONITOREO
     app.get("/dashboard", ctx -> ctx.render("dashboard.hbs"));
     app.get("/dashboard/camiones", dashboardController::listarCamiones);
-    // app.post("/camiones/{patente}/telemetria", monitoreoController::recepcionarTelemetria);
+    app.post("/camiones/{patente}/telemetria", monitoreoController::recepcionarTelemetria);
 
     // CRUD CALLBACK
     app.post("/callback/planificaciones", callbackController::recibirPlanificacion);
@@ -44,13 +44,14 @@ public class Router {
     app.post("/rutas", rutaController::postRuta);
     app.patch("/rutas/{id}", rutaController::patchRuta);
     app.delete("/rutas/{id}", rutaController::deleteRuta);
+    app.post("/camiones/{patente}/rutas/{id}/iniciar", rutaController::iniciarRuta);
 
     app.post("/usuarios/{idUsuario}/entregas/{id}/confirmar",
         usuarioController::confirmarEntrega);
     app.post("/usuarios/{idUsuario}/entregas/{id}/no-entregado",
         usuarioController::marcarEntregaComoNoRecepcionada);
-    app.post("/usuarios/{idUsuario}/rutas/{id}/iniciar",
-        usuarioController::iniciarRuta);
+    //app.post("/usuarios/{idUsuario}/rutas/{id}/iniciar",
+    //    usuarioController::iniciarRuta);
     app.get("/usuarios/{id}", usuarioController::showUsuario);
     app.post("/usuarios", usuarioController::guardarUsuario);
     app.get("/usuarios/{idUsuario}/entregas-en-curso", usuarioController::entregasEnCurso);

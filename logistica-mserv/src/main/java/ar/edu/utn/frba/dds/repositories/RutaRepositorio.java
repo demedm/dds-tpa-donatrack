@@ -57,6 +57,10 @@ public class RutaRepositorio implements WithSimplePersistenceUnit {
     return withTransaction(() -> entityManager().merge(ruta));
   }
 
+  public void actualizar(Ruta ruta) {
+    withTransaction(() -> entityManager().merge(ruta));
+  }
+
   public void eliminarRuta(Ruta ruta) {
     withTransaction(() -> entityManager().remove(ruta));
   }

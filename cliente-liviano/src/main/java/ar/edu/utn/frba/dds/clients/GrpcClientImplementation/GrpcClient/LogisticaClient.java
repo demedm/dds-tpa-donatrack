@@ -28,4 +28,21 @@ public class LogisticaClient {
       Thread.currentThread().interrupt();
     }
   }
+
+  public void cerrarCanal() {
+    if (channel == null || channel.isShutdown()) {
+      return;
+    }
+
+    channel.shutdown();
+
+    try {
+      if (!channel.awaitTermination(5, TimeUnit.SECONDS)) {
+        channel.shutdownNow();
+      }
+    } catch (InterruptedException e) {
+      channel.shutdownNow();
+      Thread.currentThread().interrupt();
+    }
+  }
 }

@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.main;
 
 import ar.edu.utn.frba.dds.grpcServiceImplementation.GrpcServiceCamionImplementation;
 import ar.edu.utn.frba.dds.grpcServiceImplementation.GrpcServiceLogisticaImplementation;
+import ar.edu.utn.frba.dds.grpcServiceImplementation.GrpcServiceMonitoreoImplementation;
 import ar.edu.utn.frba.dds.grpcServiceImplementation.GrpcServicePlanificacionImplementation;
 import ar.edu.utn.frba.dds.grpcServiceImplementation.GrpcServiceRutasImplementation;
 import ar.edu.utn.frba.dds.grpcServiceImplementation.GrpcServiceUsuarioImplementation;
@@ -60,6 +61,7 @@ Server {
             .addService(new GrpcServiceRutasImplementation())
             .addService(new GrpcServiceCamionImplementation())
             .addService(servicioPlanificacion)
+            .addService(new GrpcServiceMonitoreoImplementation())
             .build()
             .start();
 

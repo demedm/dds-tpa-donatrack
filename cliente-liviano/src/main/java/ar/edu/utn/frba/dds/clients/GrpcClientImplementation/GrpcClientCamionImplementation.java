@@ -8,6 +8,12 @@ import com.camionesServiceGrpc.grpc.CamionResponse;
 import com.camionesServiceGrpc.grpc.CamionesRequest;
 import com.camionesServiceGrpc.grpc.CamionesResponse;
 import com.camionesServiceGrpc.grpc.CamionesServiceGrpc;
+import com.camionesServiceGrpc.grpc.ObtenerCamionesPorDonacionesRequest;
+import com.camionesServiceGrpc.grpc.ObtenerCamionesPorDonacionesResponse;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 public class GrpcClientCamionImplementation extends LogisticaClient {
@@ -46,4 +52,18 @@ public class GrpcClientCamionImplementation extends LogisticaClient {
         .build()
     );
   }
+
+  public Set<String> obtenerCamionesPorDonaciones(List<Long> donacionesIds) {
+
+    ObtenerCamionesPorDonacionesRequest request =
+        ObtenerCamionesPorDonacionesRequest.newBuilder()
+            .addAllDonacionesIds(donacionesIds)
+            .build();
+
+    ObtenerCamionesPorDonacionesResponse response =
+        stub.obtenerCamionesPorDonaciones(request);
+
+    return new HashSet<>(response.getPatentesList());
+  }
+
 }

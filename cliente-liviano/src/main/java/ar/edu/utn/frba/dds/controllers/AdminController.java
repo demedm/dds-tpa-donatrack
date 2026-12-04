@@ -11,6 +11,7 @@ import ar.edu.utn.frba.dds.dto.PeticionDto;
 import ar.edu.utn.frba.dds.dto.RankingDTO;
 import ar.edu.utn.frba.dds.dto.SegmentadaDTO;
 import ar.edu.utn.frba.dds.dto.UsuarioLogueado;
+import ar.edu.utn.frba.dds.server.Server;
 import ar.edu.utn.frba.dds.vistas.Formato;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.planificacionServiceGrpc.grpc.DonacionAPlanificar;
@@ -31,10 +32,12 @@ public class AdminController {
 
   private final DonacionesHttpClient donaciones = new DonacionesHttpClient();
   private final ObjectMapper objectMapper = new ObjectMapper();
-  private final GrpcClientGestionDonacionesImplementation gestionDonaciones = new GrpcClientGestionDonacionesImplementation();
-  private static final GrpcClientPlaniImplementation clientPlanificacion = new GrpcClientPlaniImplementation();
+  private final GrpcClientGestionDonacionesImplementation gestionDonaciones =
+      Server.getGestionDonaciones();
+  private static final GrpcClientPlaniImplementation clientPlanificacion =
+      Server.getClientPlanificacion();
   private final GrpcClientNecesidadImplementation clientNecesidades =
-      new GrpcClientNecesidadImplementation();
+      Server.getClientNecesidad();
 
   public static GrpcClientPlaniImplementation getClientPlanificacion() {
     return clientPlanificacion;

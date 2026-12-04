@@ -47,13 +47,13 @@ public class Bootstrap {
     var listaEntregas1 = Arrays.asList(entregas.get(0), entregas.get(1), entregas.get(2));
     var listaEntregas2 = Arrays.asList(entregas.get(3), entregas.get(4));
 
-    Ruta ruta1 = new Ruta(listaEntregas1);
-    Ruta ruta2 = new Ruta(listaEntregas2);
+    Ruta ruta1 = new Ruta(listaEntregas1, camiones.get(0));
+    Ruta ruta2 = new Ruta(listaEntregas2, camiones.get(1));
 
-    ruta1.asignarCamion(camiones.get(0));
-    ruta2.asignarCamion(camiones.get(1));
-    ruta1.asignarChofer(choferes.get(0));
-    ruta2.asignarChofer(choferes.get(1));
+    //ruta1.asignarCamion(camiones.get(0));
+    //ruta2.asignarCamion(camiones.get(1));
+    //ruta1.asignarChofer(choferes.get(0));
+    //ruta2.asignarChofer(choferes.get(1));
 
     RutaRepositorio.Instance.registrar(ruta1);
     RutaRepositorio.Instance.registrar(ruta2);

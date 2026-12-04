@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.server;
 
+import ar.edu.utn.frba.dds.clients.DistribuidorSse;
 import ar.edu.utn.frba.dds.controllers.AdminController;
 import ar.edu.utn.frba.dds.controllers.BeneficiarioController;
 import ar.edu.utn.frba.dds.controllers.DonanteController;
@@ -10,10 +11,12 @@ import ar.edu.utn.frba.dds.controllers.NecesidadController;
 import ar.edu.utn.frba.dds.controllers.RolMiddleware;
 import ar.edu.utn.frba.dds.controllers.SessionController;
 import ar.edu.utn.frba.dds.controllers.TelemetriaController;
+import ar.edu.utn.frba.dds.dto.UsuarioLogueado;
 import ar.edu.utn.frba.dds.repositorios.JwtRepositorio;
 import ar.edu.utn.frba.dds.session.Rol;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
+import io.javalin.http.ForbiddenResponse;
 import io.javalin.http.RedirectResponse;
 
 public class Router {
@@ -80,15 +83,34 @@ public class Router {
 
     app.get("/admin/panel", adminController::administracion);
 
+    app.before("/ubicaciones/stream", ctx -> {
+      String token = ctx.cookie("session");
+
+      if (token == null || token.isBlank()) {
+        ctx.status(401);
+        ctx.skipRemainingHandlers();
+        return;
+      }
+
+      try {
+        UsuarioLogueado usuario =
+            JwtRepositorio.Instance.obtenerUsuario(token);
+
+        ctx.attribute("usuarioLogueado", usuario);
+
+      } catch (Exception e) {
+        ctx.status(401);
+        ctx.skipRemainingHandlers();
+      }
+    });
+    app.sse("/ubicaciones/stream", telemetriaController::agregarCliente);
     app.get("/admin/logistica", logisticaController::mostrarCamiones);
     app.get("/admin/logistica/camion/{id}/panel", logisticaController::mostrarPanelCamion);
     app.get("/admin/logistica/entregas-en-curso", logisticaController::entregasEnCursoAdmin);
-    app.get("/admin/logistica/deposito", logisticaController::obtenerDeposito);   // ?id= opcional sin id devuelve el deposito ppal
+    app.get("/logistica/deposito", logisticaController::obtenerDeposito);   // ?id= opcional sin id devuelve el deposito ppal
     app.post("/admin/logistica/deposito", logisticaController::guardarDeposito);
     app.get("/admin/logistica/depositos", logisticaController::listarDepositos);
-    app.post("/camiones/{patente}/telemetria", telemetriaController::recepcionarTelemetria);
-    app.post("/camiones/{patente}/iniciar", telemetriaController::iniciarRuta);
-    app.get("/admin/logistica/ubicaciones", logisticaController::ubicacionesAdmin);
+    // app.get("/admin/logistica/ubicaciones", logisticaController::ubicacionesAdmin);
 
     app.post("/admin/logistica/planificar", logisticaController::iniciarPlanificacion);
 
@@ -109,12 +131,23 @@ public class Router {
 
     app.before("/donante/*", new RolMiddleware(Rol.DONANTE)::validarPermisos);
     app.get("/donante/donaciones",donanteController::misDonaciones);
-    app.get("/donante/mapa", donanteController::mostrarMapa);
+    app.get("/usuario/mapa", donanteController::mostrarMapa);
     app.get("/donante/depositos", logisticaController::obtenerDepositos);
 
     app.before("/donaciones-asignadas", new RolMiddleware(Rol.BENEFICIARIO)::validarPermisos);
     app.get("/donaciones-asignadas",beneficiarioController::donacionesAsignadas);
 
+    app.get("/usuario", ctx -> {
+      var middle = new RolMiddleware(Rol.BENEFICIARIO);
+      middle.agregarRol(Rol.DONANTE);
+      try {
+        middle.validarPermisos(ctx);
+      } catch (ForbiddenResponse e) {
+        System.err.println(e.getMessage());
+        return;
+      }
+    });
+    app.get("/usuario/logistica/entregas-en-curso", logisticaController::entregasEnCurso);
 
   }
 

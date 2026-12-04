@@ -85,8 +85,8 @@ public class Bootstrap {
 		donaciones(maria,catalogo);
 
 		List<Usuario> listaUsuarios = usuarios();
-		//UsuariosRepositorio.Instance.registrarUsuarioDeDonante(listaUsuarios.get(1), maria);
-		//UsuariosRepositorio.Instance.registrarUsuarioDeAdmin(listaUsuarios.get(0));
+		UsuariosRepositorio.Instance.registrarUsuarioDeDonante(listaUsuarios.get(1), maria);
+		UsuariosRepositorio.Instance.registrarUsuarioDeAdmin(listaUsuarios.get(0));
 
 		UsuariosRepositorio.Instance.withTransaction(() -> {
 			Usuario userComedor = listaUsuarios.get(2);
