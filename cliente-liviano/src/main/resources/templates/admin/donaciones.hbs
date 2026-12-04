@@ -49,28 +49,57 @@
             <p class="aviso aviso-error" role="alert">Seleccioná al menos una donación para marcarla como vencida.</p>
         {{/if}}
 
-        <!-- Barra de búsqueda y acción principal -->
+        <!-- Barra de búsqueda, filtros y acción principal -->
         <div class="admin-barra">
-            <form action="/admin/donaciones" method="GET" class="busqueda" role="search">
+            <form action="/admin/donaciones" method="GET" class="busqueda" role="search" id="form-filtros">
+                <input type="hidden" name="vista" value="{{#if vistaOtras}}otras{{else}}asignar{{/if}}">
+
                 <div class="campo campo-compacto">
                     <label class="sr-only" for="buscar">Buscar</label>
-                    <input type="search" id="buscar" name="q" placeholder="Search">
+                    <input type="search" id="buscar" name="q" value="{{q}}" placeholder="Buscar por bien, donante…">
                 </div>
+
                 <div class="campo campo-compacto">
                     <label class="sr-only" for="categoria">Categoría</label>
-                    <select id="categoria" name="categoria">
-                        <option value="">Category</option>
-                        <option value="estado">Estado</option>
-                        <option value="entidad">Entidad</option>
-                        <option value="donante">Donante</option>
+                    <select id="categoria" name="categoria" data-filtro>
+                        <option value="">Todas las categorías</option>
+                        {{#each opcionesCategoria}}
+                            <option value="{{valor}}" {{#if elegida}}selected{{/if}}>{{texto}}</option>
+                        {{/each}}
                     </select>
                 </div>
+
+                {{#if vistaAsignar}}
+                    <div class="campo campo-compacto">
+                        <label class="sr-only" for="vencimiento">Vencimiento</label>
+                        <select id="vencimiento" name="vencimiento" data-filtro>
+                            <option value="">Todos los vencimientos</option>
+                            {{#each opcionesVencimiento}}
+                                <option value="{{valor}}" {{#if elegida}}selected{{/if}}>{{texto}}</option>
+                            {{/each}}
+                        </select>
+                    </div>
+                {{/if}}
+
+                {{#if vistaOtras}}
+                    <div class="campo campo-compacto">
+                        <label class="sr-only" for="estado">Estado</label>
+                        <select id="estado" name="estado" data-filtro>
+                            <option value="">Todos los estados</option>
+                            {{#each opcionesEstado}}
+                                <option value="{{valor}}" {{#if elegida}}selected{{/if}}>{{texto}}</option>
+                            {{/each}}
+                        </select>
+                    </div>
+                {{/if}}
+
                 <button type="submit" class="boton-icono boton-buscar" aria-label="Buscar">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 </button>
-                <button type="button" class="boton-icono boton-filtros" aria-label="Filtros">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
-                </button>
+
+                {{#if hayFiltros}}
+                    <a href="/admin/donaciones{{#if vistaOtras}}?vista=otras{{/if}}" class="enlace-accion">Limpiar filtros</a>
+                {{/if}}
             </form>
 
             <a href="/admin/donaciones/nueva" class="boton-rojo">
@@ -125,7 +154,7 @@
                                 <input type="checkbox" name="donaciones" value="{{id}}" form="form-vencer" aria-label="Marcar como vencida la donación {{id}}">
                             </td>
                             <td>
-                                <a href="/admin/donaciones?abierta={{id}}&modo=detalle" class="fila-enlace">{{bien}}</a>
+                                <a href="/admin/donaciones{{../consulta}}&abierta={{id}}&modo=detalle" class="fila-enlace">{{bien}}</a>
                                 <br><small>{{descripcion}}</small>
                                 <span class="solo-angosto">
                                     · {{#if pasadaDeFecha}}Vencida{{else}}vence {{vencimiento}}{{/if}}
@@ -144,7 +173,7 @@
 
                             <td>
                                 <div class="acciones">
-                                    <a href="/admin/donaciones?abierta={{id}}&modo=detalle" class="boton-secundario">Detalles</a>
+                                    <a href="/admin/donaciones{{../consulta}}&abierta={{id}}&modo=detalle" class="boton-secundario">Detalles</a>
 
                                     {{#if pasadaDeFecha}}
                                         <details class="confirmar">
@@ -157,7 +186,7 @@
                                         </details>
                                     {{else}}
                                         {{#if procesada}}
-                                            <a href="/admin/donaciones?abierta={{id}}&modo=asignar" class="boton-asignar">Asignar entidad</a>
+                                            <a href="/admin/donaciones{{../consulta}}&abierta={{id}}&modo=asignar" class="boton-asignar">Asignar entidad</a>
                                         {{else}}
                                             <small class="sin-accion">Aún no se procesaron las entidades disponibles para esta donación.</small>
                                         {{/if}}
@@ -167,12 +196,23 @@
                         </tr>
                         {{else}}
                         <tr>
-                            <td colspan="5" class="vacio">No hay donaciones en depósito</td>
+                            <td colspan="5" class="vacio">{{#if hayFiltros}}Ninguna donación coincide con los filtros.{{else}}No hay donaciones en depósito{{/if}}</td>
                         </tr>
                         {{/each}}
                         </tbody>
                     </table>
                 </div>
+
+                {{#if mostrarPie}}
+                    <nav class="paginacion" aria-label="Páginas">
+                        <span>Mostrando {{desde}}–{{hasta}} de {{totalFiltradas}}</span>
+                        <div class="paginacion-botones">
+                            {{#if urlAnterior}}<a href="{{urlAnterior}}" class="boton-secundario">← Anterior</a>{{/if}}
+                            {{#if hayPaginas}}<span>Página {{pagina}} de {{totalPaginas}}</span>{{/if}}
+                            {{#if urlSiguiente}}<a href="{{urlSiguiente}}" class="boton-secundario">Siguiente →</a>{{/if}}
+                        </div>
+                    </nav>
+                {{/if}}
             </section>
 
             {{#if seleccion}}
@@ -183,14 +223,14 @@
                         <h2 class="lista-titulo">{{seleccion.bien}} · {{seleccion.cantidad}}</h2>
                         <small>Vence: {{seleccion.vencimiento}}</small>
                     </div>
-                    <a href="/admin/donaciones" class="enlace-accion">
+                    <a href="/admin/donaciones{{consulta}}" class="enlace-accion" data-cerrar>
                         ✕ <span class="solo-ancho">Cerrar</span><span class="solo-angosto">Volver a la lista</span>
                     </a>
                 </div>
 
                 <nav class="interruptor" aria-label="Qué ver de la donación">
-                    <a href="/admin/donaciones?abierta={{seleccion.id}}&modo=detalle" {{#if modoDetalle}}aria-current="page"{{/if}}>Detalles</a>
-                    <a href="/admin/donaciones?abierta={{seleccion.id}}&modo=asignar" {{#if modoAsignar}}aria-current="page"{{/if}}>Entidades</a>
+                    <a href="/admin/donaciones{{consulta}}&abierta={{seleccion.id}}&modo=detalle" {{#if modoDetalle}}aria-current="page"{{/if}}>Detalles</a>
+                    <a href="/admin/donaciones{{consulta}}&abierta={{seleccion.id}}&modo=asignar" {{#if modoAsignar}}aria-current="page"{{/if}}>Entidades</a>
                 </nav>
 
                 {{#if modoDetalle}}
@@ -398,12 +438,23 @@
                                 <td><span class="badge {{badge}}">{{estado}}</span></td>
                             </tr>
                         {{else}}
-                            <tr><td class="vacio" colspan="4">Todavía no hay donaciones asignadas.</td>
+                            <tr><td class="vacio" colspan="4">{{#if hayFiltros}}Ninguna donación coincide con los filtros.{{else}}Todavía no hay donaciones asignadas.{{/if}}</td>
                             </tr>
                         {{/each}}
                         </tbody>
                     </table>
                 </div>
+
+                {{#if mostrarPie}}
+                    <nav class="paginacion" aria-label="Páginas">
+                        <span>Mostrando {{desde}}–{{hasta}} de {{totalFiltradas}}</span>
+                        <div class="paginacion-botones">
+                            {{#if urlAnterior}}<a href="{{urlAnterior}}" class="boton-secundario">← Anterior</a>{{/if}}
+                            {{#if hayPaginas}}<span>Página {{pagina}} de {{totalPaginas}}</span>{{/if}}
+                            {{#if urlSiguiente}}<a href="{{urlSiguiente}}" class="boton-secundario">Siguiente →</a>{{/if}}
+                        </div>
+                    </nav>
+                {{/if}}
             </section>
         {{/if}}
     </div>
@@ -465,7 +516,9 @@
                 panel.remove();
                 document.querySelector('.asignacion').classList.remove('abierto');
                 document.querySelectorAll('.fila-elegida').forEach(f => f.classList.remove('fila-elegida'));
-                history.replaceState(null, '', '/admin/donaciones');
+                try {
+                    history.replaceState(null, '', panel.querySelector('[data-cerrar]').getAttribute('href'));
+                } catch (e) { /* si el navegador no deja cambiar la URL, no pasa nada */ }
             }
 
             // Esc cierra el panel

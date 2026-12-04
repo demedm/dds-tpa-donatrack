@@ -166,6 +166,9 @@ public class AdminController {
         otrasPagina = paginar(otrasFiltradas, pagina, consulta, modelo);
       }
 
+      // el pie ("Mostrando 1–10 de 23" y los botones) aparece si hay varias páginas o hay filtros
+      modelo.put("mostrarPie", Boolean.TRUE.equals(modelo.get("hayPaginas")) || Boolean.TRUE.equals(modelo.get("hayFiltros")));
+
       // solo las vigentes pueden asignarse: se fija si el matchmaking ya les propuso entidades
       // (solo de las 10 que se ven, así no se consulta una por cada donación)
       if (vista.equals("asignar")) {
