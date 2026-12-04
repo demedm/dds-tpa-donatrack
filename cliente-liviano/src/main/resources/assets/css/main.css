@@ -15,9 +15,10 @@
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
-.header.header-oculto {
+/* ya no ocultamos la barra*/
+/*.header.header-oculto {
     transform: translateY(-100%);
-}
+}*/
 
 /* Logo */
 .logo-container {

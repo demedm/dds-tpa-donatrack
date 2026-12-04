@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.main;
 
+import ar.edu.utn.frba.dds.controllers.EstadoEntregaController;
 import ar.edu.utn.frba.dds.controllers.DonanteController;
 import ar.edu.utn.frba.dds.controllers.HomeController;
 import ar.edu.utn.frba.dds.controllers.NecesidadController;
@@ -20,11 +21,14 @@ public class Router {
       NecesidadController necesidadController = new NecesidadController();
       HomeController homeController = new HomeController();
       AuthController authController = new AuthController();
-    DonanteController donanteController = new DonanteController();
+      DonanteController donanteController = new DonanteController();
+      EstadoEntregaController estadoEntregaController = new EstadoEntregaController();
 
     app.post("/auth/login", authController::login);
     app.post("/auth/registro", authController::registro);
     app.post("/donantes/importar", donanteController::importarDonantesDesdeCsv);
+    app.post("/donantes/importar", donanteController::importarDonantesDesdeCsv);
+    app.put("/donaciones/{id}/estado", estadoEntregaController::cambiarEstado);
     //Vistas
 
     app.get("/home", homeController::index);
