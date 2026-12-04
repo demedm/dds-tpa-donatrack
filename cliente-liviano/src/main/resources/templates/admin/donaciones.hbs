@@ -22,9 +22,17 @@
             <p class="aviso aviso-ok" role="status">Se registró la donación #{{registrada}}.</p>
         {{/if}}
         {{#if asignada}}
-            <p class="aviso aviso-ok" role="status"> La donación #{{asignada}} se asigno correctamente.</p>
+            <p class="aviso aviso-ok" role="status"> La donación #{{asignada}} se asignó correctamente.</p>
 
         {{/if}}
+
+        {{#if errorLogistica}}
+            <p class="aviso aviso-error" role="alert">
+                La donación se asignó, pero no se pudo enviar a logística. Avisá a un administrador para que la planiqieu a mano.
+            </p>
+
+        {{/if}}
+
         {{#if errorAsignacion}}
             <p class= "aviso aviso-error" role="alert"> No se pudo realizar la asignación. Probá de nuevo.</p>
         {{/if}}
@@ -70,45 +78,96 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
             </a>
         </div>
+        <!-- ===== PESTAÑAS DE VISTA ===== -->
 
-        <!-- ===== ASIGNACIÓN ===== -->
-        <div class="asignacion">
+        <nav class="vistas" aria-label="Vistas de donaciones">
+            <a class="vista-tab" href="/admin/donaciones" {{#if vistaAsignar}} aria-current="page"{{/if}}>
+                Por asignar ({{cantidadPendientes}})
+            </a>
+            <a class="vista-tab" href="/admin/donaciones?vista=otras" {{#if vistaOtras}}aria-current="page"{{/if}}>
+                Ya asignadas y otras ({{cantidadOtras}})
+            </a>
+        </nav>
 
+        {{#if vistaAsignar}}
+        <!-- ===== LISTA POR ASIGNAR + PANEL ===== -->
 
-            <!-- Lista de donaciones a asignar -->
+        <form id="form-vencer" method="post" action="/admin/donaciones/vencidas"></form>
+
+        <div class="asignacion {{#if seleccion}}abierto{{/if}}">
+
             <section class="tarjeta asignacion-lista">
+                <div class="lista-cabecera">
+                    <h2 class="lista-titulo">Donaciones por asignar</h2>
+                    <button type="submit" form="form-vencer" class="enlace-accion">Marcar como vencidas</button>
+                </div>
+
+                <p class="ayuda">Ordenadas por vencimiento. Tildá las que se vencieron, o elegí "Detalles" o "Asignar entidad".</p>
+
                 <div class="tabla-scroll">
                     <table class="tabla">
                         <thead>
                         <tr>
+                            <th class="col-check">
+                                <input type="checkbox" id="seleccionarTodas" aria-label="Seleccionar todas las donaciones">
+                            </th>
                             <th>Donación</th>
-                            <th>Vcto.</th>
-                            <th><span class="sr-only">Depósito</span></th>
-                            <th><span class="sr-only">Asignar</span></th>
+                            <th>Cantidad</th>
+                            <th class="oc">Vence</th>
+                            <th><span class="sr-only">Acciones</span></th>
                         </tr>
                         </thead>
                         <tbody>
 
                         {{#each donacionesPendientes}}
-                        <tr>
-                            <td>{{descripcion}}</td>
-                            <td>{{vencimiento}}</td>
-                            <td><a href="#" class="boton-deposito">Depósito</a></td>
-                            <td>
-                                <a href="/admin/donaciones?seleccionada={{id}}" class="boton-icono boton-flecha" aria-label="Ver asignacion de {{descripcion}}">
-
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 4l-1.4 1.4L16.2 11H4v2h12.2l-5.6 5.6L12 20l8-8z"/></svg>
-                                </a>
+                        <tr class="{{#if elegida}}fila-elegida{{/if}}">
+                            <td class="col-check">
+                                <input type="checkbox" name="donaciones" value="{{id}}" form="form-vencer" aria-label="Marcar como vencida la donación {{id}}">
                             </td>
                             <td>
-                                <a href="/admin/donaciones/{{id}}/entidades" class="boton-asignar">
-                                    Asignar
-                                </a>
+                                <a href="/admin/donaciones?abierta={{id}}&modo=detalle" class="fila-enlace">{{bien}}</a>
+                                <br><small>{{descripcion}}</small>
+                                <span class="solo-angosto">
+                                    · {{#if pasadaDeFecha}}Vencida{{else}}vence {{vencimiento}}{{/if}}
+                                </span>
+                            </td>
+
+                            <td>{{cantidad}}</td>
+
+                            <td class="oc">
+                                {{#if pasadaDeFecha}}
+                                    <span class="badge badge-vencida">Vencida</span>
+                                {{else}}
+                                    {{vencimiento}}
+                                {{/if}}
+                            </td>
+
+                            <td>
+                                <div class="acciones">
+                                    <a href="/admin/donaciones?abierta={{id}}&modo=detalle" class="boton-secundario">Detalles</a>
+
+                                    {{#if pasadaDeFecha}}
+                                        <details class="confirmar">
+                                            <summary class="boton-secundario">Marcar como vencida</summary>
+                                            <form action="/admin/donaciones/vencidas" method="post" class="confirmar-form">
+                                                <input type="hidden" name="donaciones" value="{{id}}">
+                                                <span>¿Marcar como vencida? No se puede deshacer.</span>
+                                                <button type="submit" class="boton-confirmar">Sí, marcar</button>
+                                            </form>
+                                        </details>
+                                    {{else}}
+                                        {{#if procesada}}
+                                            <a href="/admin/donaciones?abierta={{id}}&modo=asignar" class="boton-asignar">Asignar entidad</a>
+                                        {{else}}
+                                            <small class="sin-accion">Aún no se procesaron las entidades disponibles para esta donación.</small>
+                                        {{/if}}
+                                    {{/if}}
+                                </div>
                             </td>
                         </tr>
                         {{else}}
                         <tr>
-                            <td colspan="4" class="vacio"> No hay donaciones en deposito</td>
+                            <td colspan="5" class="vacio">No hay donaciones en depósito</td>
                         </tr>
                         {{/each}}
                         </tbody>
@@ -116,243 +175,313 @@
                 </div>
             </section>
 
-            <!-- Resultados de asignación -->
-            <section class="resultados">
-                <div class="resultados-cabecera">
-                    <h2 class="resultados-titulo">Resultados de Asignación</h2>
-
-                    <div class="pestanas" role="tablist" aria-label="Resultados de asignación">
-                        <button type="button" role="tab" class="pestana" id="tab-resumen" aria-controls="panel-resumen" aria-selected="true">Resumen</button>
-                        {{#each algoritmos}}
-                            <button type="button" role="tab" class="pestana" id="tab-alg-{{@index}}" aria-controls="{{panel}}" aria-selected="false" tabindex="-1">{{nombre}}</button>
-                        {{/each}}
+            {{#if seleccion}}
+            <!-- Panel de la derecha: solo aparece al elegir una donación -->
+            <section class="tarjeta resultados" id="panel-resultados" aria-label="Donación seleccionada">
+                <div class="panel-cabecera">
+                    <div>
+                        <h2 class="lista-titulo">{{seleccion.bien}} · {{seleccion.cantidad}}</h2>
+                        <small>Vence: {{seleccion.vencimiento}}</small>
                     </div>
+                    <a href="/admin/donaciones" class="enlace-accion">
+                        ✕ <span class="solo-ancho">Cerrar</span><span class="solo-angosto">Volver a la lista</span>
+                    </a>
                 </div>
 
-                <!-- Resumen -->
-                <div class="panel-resultado" role="tabpanel" id="panel-resumen" aria-labelledby="tab-resumen">
-                    {{#if seleccion}}
+                <nav class="interruptor" aria-label="Qué ver de la donación">
+                    <a href="/admin/donaciones?abierta={{seleccion.id}}&modo=detalle" {{#if modoDetalle}}aria-current="page"{{/if}}>Detalles</a>
+                    <a href="/admin/donaciones?abierta={{seleccion.id}}&modo=asignar" {{#if modoAsignar}}aria-current="page"{{/if}}>Entidades</a>
+                </nav>
 
-                    <h3 class="seleccion-titulo">Donación Seleccionada</h3>
-
-                    <div class="seleccion-datos">
-                        <span><strong>Categoría:</strong> {{seleccion.categoria}}</span>
-                        <span><strong>Subcategoría:</strong> {{seleccion.bien}}</span>
-                        <span><strong>Cantidad:</strong> {{seleccion.cantidad}}</span>
-                        <span><strong>Uso:</strong> {{seleccion.uso}}</span>
-                        <span><strong>Vencimiento:</strong> {{seleccion.vencimiento}}</span>
-                        <span><strong>Foto:</strong> <a href="#" target="_blank" rel="noopener">link</a></span>
-                    </div>
-
-                    <div class="caja-resultados">
-                        {{#if resultados}}
-                            {{#if huboCoincidencias}}
-                                <p class="nota">
-                                    Estas entidades aparecen en los dos algoritmos.
-                                </p>
-                            {{else}}
-                                <p class="vacio"> Ningun algoritmo coincidio: se muestran todas las entidades propuestas</p>
-                            {{/if}}
-                        <div class="tabla-scroll">
-                            <table class="tabla">
-                                <thead>
-                                <tr>
-                                    <th class="col-check">#</th>
-                                    <th>Entidad</th>
-                                    <th>Tipo</th>
-                                    <th>Necesita</th>
-                                    <th>Recibidas (3 meses)</th>
-                                    <th><span class="sr-only"> Asignar</span></th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                {{!-- Reemplazar por {{#each resultados}} --}}
-                                {{#each resultados}}
-
-                                <tr>
-                                    <td>{{posicion}}.</td>
-                                    <td>{{razonSocial}}</td>
-                                    <td>{{tipo}}</td>
-                                    <td>{{necesita}}</td>
-                                    <td>{{recibidas}}</td>
-                                    <td>
-                                        <form action="/admin/donaciones/{{../seleccion.id}}/asignacion" method="post">
-                                            <input type="hidden" value="{{id}}" name="entidadId">
-                                            <button type="submit" class="enlace-accion">Asignar</button>
-                                        </form>
-                                    </td>
-                                </tr>
-                                {{/each}}
-                                </tbody>
-                            </table>
-                        </div>
-                            {{else}}
-                                <p class="vacio">Todavia no se ejecuto el matchmaking para esta donacion</p>
-                            {{/if}}
-                    </div>
-                        {{else}}
-                        <div class="caja-resultados">
-                            <p class="vacio"> Elegi una donación de la lista con la flecha para ver las entidades propuestas</p>
-                        </div>
+                {{#if modoDetalle}}
+                    <!-- ===== DETALLES DE LA DONACIÓN ===== -->
+                    <dl class="detalle-datos">
+                        <div><dt>Bien</dt><dd>{{seleccion.bien}}</dd></div>
+                        <div><dt>Categoría</dt><dd>{{seleccion.categoria}}</dd></div>
+                        <div><dt>Cantidad</dt><dd>{{seleccion.cantidad}}</dd></div>
+                        <div><dt>Vencimiento</dt><dd>{{seleccion.vencimiento}}</dd></div>
+                        <div><dt>Donante</dt><dd>{{seleccion.donante}}</dd></div>
+                        <div><dt>Recibida el</dt><dd>{{seleccion.recepcion}}</dd></div>
+                        {{#if seleccion.uso}}
+                            <div><dt>Estado de uso</dt><dd>{{seleccion.uso}}</dd></div>
                         {{/if}}
-                </div>
+                        <div><dt>Donación</dt><dd>#{{seleccion.donacionId}} · {{seleccion.descripcion}}</dd></div>
+                    </dl>
 
-
-                <!-- Algoritmo de compatibilidad -->
-                {{#each algoritmos}}
-                    <div class="panel-resultado" role="tabpanel" id="{{panel}}" aria-labelledby="tab-alg-{{@index}}" hidden>
-                        <div class="caja-resultados">
-                        {{#if entidades}}
-                        <div class="tabla-scroll">
-                            <table class="tabla">
-                                <thead>
-                                <tr>
-                                    <th class="col-check">#</th>
-                                    <th>Entidad</th>
-                                    <th>Tipo</th>
-                                    <th>Necesita</th>
-                                    <th>Recibidas (3 meses)</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                {{#each entidades}}
-                                    <tr>
-                                        <td>{{posicion}}.</td>
-                                        <td>{{razonSocial}}</td>
-                                        <td>{{tipo}}</td>
-                                        <td>{{necesita}}</td>
-                                        <td>{{recibidas}}</td>
-                                    </tr>
-                                {{/each}}
-                                </tbody>
-                            </table>
-                        </div>
-                        {{else}}
-                        <p class="vacio"> Este algoritmo no encontró entidades.</p>
-                        {{/if}}
-                        </div>
-                    </div>
-                {{/each}}
-            </section>
-        </div>
-
-        <!-- ===== ACCIONES SOBRE LAS DONACIONES ===== -->
-        <form id="form-vencer" method="post" action="/admin/donaciones/vencidas"></form>
-        <div class="acciones-tabla">
-            <label class="check-recordame check-tabla">
-                <input type="checkbox" id="seleccionarTodas">
-                <span class="check-caja"></span>
-                <span class="check-texto">Seleccionar Donaciones</span>
-            </label>
-
-            <div class="acciones-tabla-der">
-                <button type="button" class="enlace-accion">Mostrar Detalles</button>
-                <button type="button" class="enlace-accion">Reactivar</button>
-
-                <button type="submit" class="enlace-accion" form="form-vencer">Marcar como Vencida</button>
-
-                <button type="button" class="enlace-accion">Eliminar</button>
-
-                <div class="campo campo-compacto">
-                    <label class="sr-only" for="modificar">Modificar</label>
-                    <select id="modificar">
-                        <option value="" disabled selected>Modificar</option>
-                        <option value="datos">Datos de la donación</option>
-                        <option value="estado">Estado</option>
-                    </select>
-                </div>
-                <div class="campo campo-compacto">
-                    <label class="sr-only" for="asignar">Asignar</label>
-                    <select id="asignar">
-                        <option value="" disabled selected>Asignar</option>
-                        <option value="entidad">Entidad</option>
-                        <option value="deposito">Depósito</option>
-                    </select>
-                </div>
-            </div>
-        </div>
-
-        <!-- ===== TABLA DE DONACIONES ===== -->
-        <section class="tarjeta tarjeta-tabla tabla-donaciones">
-            <div class="tabla-scroll">
-                <table class="tabla">
-                    <thead>
-                    <tr>
-                        <th class="col-check"><span class="sr-only">Seleccionar</span></th>
-                        <th>Descripción</th>
-                        <th>Bienes</th>
-                        <th>Entidad</th>
-                        <th>Donante</th>
-                        <th>Estado</th>
-                    </tr>
-                    </thead>
-
-                    <tbody>
-                    {{#each donaciones}}
-                    <tr>
-                        <td>
-                            <label class="check-recordame check-tabla">
-
-                                <input type="checkbox" name="donaciones" value="{{id}}" form="form-vencer" {{#unless vencible}}disabled{{/unless}}>
-
-                                <span class="check-caja"></span>
-
-                                <span class="sr-only">Seleccionar donación {{id}}</span>
-
-                            </label>
-                        </td>
-
-                        <td>{{descripcion}}</td>
-                        <td>{{bien}} ({{cantidad}})</td>
-                        <td>{{entidad}}</td>
-                        <td>{{donante}}</td>
-                        <td><span class="badge {{badge}}">{{estado}}</span></td>
-                    </tr>
+                {{else}}
+                    <!-- ===== ENTIDADES (RANKING) ===== -->
+                    {{#if seleccion.pasadaDeFecha}}
+                        <p class="aviso aviso-error" role="alert">
+                            Esta donación ya pasó su fecha de vencimiento. No se puede asignar: marcala como vencida.
+                        </p>
+                        <details class="confirmar">
+                            <summary class="boton-secundario">Marcar como vencida</summary>
+                            <form action="/admin/donaciones/vencidas" method="post" class="confirmar-form">
+                                <input type="hidden" name="donaciones" value="{{seleccion.id}}">
+                                <span>¿Marcar como vencida? No se puede deshacer.</span>
+                                <button type="submit" class="boton-confirmar">Sí, marcar</button>
+                            </form>
+                        </details>
                     {{else}}
-                        <tr><td class="vacio" colspan="6">No hay donaciones cargadas.</td></tr>
-                    {{/each}}
-                    </tbody>
-                </table>
-            </div>
-        </section>
+                        {{#if algoritmos}}
+
+                            {{#if huboCoincidencias}}
+                                <p class="nota"><strong>Los dos algoritmos coinciden</strong> en estas entidades:</p>
+
+                                <table class="tabla-entidades">
+                                    <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Entidad</th>
+                                        <th>Necesidad</th>
+                                        <th><span class="sr-only">Asignar</span></th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    {{#each coincidencias}}
+                                        <tr>
+                                            <td>{{posicion}}</td>
+                                            <td>
+                                                <strong>{{razonSocial}}</strong> <small>{{tipo}}</small>
+                                                <small class="tambien">{{posiciones}}</small>
+                                                <button type="button" class="ver-mas" data-ver-mas>Ver datos ▾</button>
+                                            </td>
+                                            <td>
+                                                <strong>{{necesita}}</strong>
+                                                <small class="porque">{{porque}}</small>
+                                            </td>
+                                            <td>
+                                                <details class="confirmar">
+                                                    <summary class="boton-asignar">Asignar</summary>
+                                                    <form action="/admin/donaciones/{{segmentadaId}}/asignacion" method="post" class="confirmar-form">
+                                                        <input type="hidden" value="{{id}}" name="entidadId">
+                                                        <span>¿Asignar a {{razonSocial}}?</span>
+                                                        <button type="submit" class="boton-confirmar">Sí, asignar</button>
+                                                    </form>
+                                                </details>
+                                            </td>
+                                        </tr>
+                                        <tr class="entidad-datos" hidden>
+                                            <td></td>
+                                            <td colspan="3">
+                                                <dl class="datos-entidad">
+                                                    <div><dt>Dirección</dt><dd>{{direccion}}</dd></div>
+                                                    <div><dt>Teléfono</dt><dd>{{telefono}}</dd></div>
+                                                    <div><dt>Mail</dt><dd>{{mails}}</dd></div>
+                                                    <div><dt>Recibió en 3 meses</dt><dd>{{recibidas}}</dd></div>
+                                                </dl>
+                                            </td>
+                                        </tr>
+                                    {{/each}}
+                                    </tbody>
+                                </table>
+
+                            {{else}}
+                                <p class="nota"><strong>Los algoritmos no coinciden</strong> en ninguna entidad: elegí un ranking.</p>
+
+                                <div class="pestanas" role="tablist" aria-label="Ranking por algoritmo">
+                                    {{#each algoritmos}}
+                                        <button type="button" role="tab" class="pestana" id="tab-alg-{{@index}}" aria-controls="panel-alg-{{@index}}" aria-selected="{{#if @first}}true{{else}}false{{/if}}" {{#unless @first}}tabindex="-1"{{/unless}}>
+                                            {{nombre}} ({{cantidad}})
+                                        </button>
+                                    {{/each}}
+                                </div>
+
+                                {{#each algoritmos}}
+                                    <div class="panel-ranking" role="tabpanel" id="panel-alg-{{@index}}" aria-labelledby="tab-alg-{{@index}}" {{#unless @first}}hidden{{/unless}}>
+                                        {{#if entidades}}
+                                            <table class="tabla-entidades">
+                                                <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Entidad</th>
+                                                    <th>Necesidad</th>
+                                                    <th><span class="sr-only">Asignar</span></th>
+                                                </tr>
+                                                </thead>
+                                                <tbody>
+                                                {{#each entidades}}
+                                                    <tr>
+                                                        <td>{{posicion}}</td>
+                                                        <td>
+                                                            <strong>{{razonSocial}}</strong> <small>{{tipo}}</small>
+                                                            <button type="button" class="ver-mas" data-ver-mas>Ver datos ▾</button>
+                                                        </td>
+                                                        <td>
+                                                            <strong>{{necesita}}</strong>
+                                                            <small class="porque">{{porque}}</small>
+                                                        </td>
+                                                        <td>
+                                                            <details class="confirmar">
+                                                                <summary class="boton-asignar">Asignar</summary>
+                                                                <form action="/admin/donaciones/{{segmentadaId}}/asignacion" method="post" class="confirmar-form">
+                                                                    <input type="hidden" value="{{id}}" name="entidadId">
+                                                                    <span>¿Asignar a {{razonSocial}}?</span>
+                                                                    <button type="submit" class="boton-confirmar">Sí, asignar</button>
+                                                                </form>
+                                                            </details>
+                                                        </td>
+                                                    </tr>
+                                                    <tr class="entidad-datos" hidden>
+                                                        <td></td>
+                                                        <td colspan="3">
+                                                            <dl class="datos-entidad">
+                                                                <div><dt>Dirección</dt><dd>{{direccion}}</dd></div>
+                                                                <div><dt>Teléfono</dt><dd>{{telefono}}</dd></div>
+                                                                <div><dt>Mail</dt><dd>{{mails}}</dd></div>
+                                                                <div><dt>Recibió en 3 meses</dt><dd>{{recibidas}}</dd></div>
+                                                            </dl>
+                                                        </td>
+                                                    </tr>
+                                                {{/each}}
+                                                </tbody>
+                                            </table>
+                                        {{else}}
+                                            <p class="vacio">Este algoritmo no encontró entidades.</p>
+                                        {{/if}}
+                                    </div>
+                                {{/each}}
+                            {{/if}}
+
+                        {{else}}
+                            <p class="vacio">
+                                Aún no se procesaron las entidades disponibles para esta donación.
+                                <br>
+                                <small>El matchmaking corre solo de noche, cuando el sistema está con poca carga.</small>
+                            </p>
+                        {{/if}}
+                    {{/if}}
+                {{/if}}
+            </section>
+            {{/if}}
+        </div>
+        {{/if}}
+
+        {{#if vistaOtras}}
+
+            <!-- ===== TABLA DE DONACIONES ===== -->
+            <section class="tarjeta">
+
+                <div class="lista-cabecera">
+                    <h2 class="lista-titulo">
+                        Donaciones que ya no están en depósito
+                    </h2>
+
+                    <p class="ayuda">
+                        Asignadas, en camino, entregadas, con entrega fallida o vencidas.
+                    </p>
+                </div>
+
+                <div class="tabla-scroll">
+                    <table class="tabla">
+                        <thead>
+                        <tr>
+
+                            <th>Donación</th>
+                            <th>Cantidad</th>
+                            <th>Entidad destino</th>
+                            <th>Estado</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {{#each donacionesOtras}}
+                            <tr>
+                                <td>
+                                    {{bien}}
+                                    <br>
+                                    <small>
+                                    {{descripcion}}
+                                    </small>
+                                </td>
+                                <td>{{cantidad}}</td>
+                                <td>{{entidad}}</td>
+                                <td><span class="badge {{badge}}">{{estado}}</span></td>
+                            </tr>
+                        {{else}}
+                            <tr><td class="vacio" colspan="4">Todavía no hay donaciones asignadas.</td>
+                            </tr>
+                        {{/each}}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        {{/if}}
     </div>
 
     <script>
-        // ----- Pestañas de resultados -----
-        const pestanas = [...document.querySelectorAll('.pestana')];
-        const paneles = document.querySelectorAll('.panel-resultado');
-
-        function activarPestana(tab) {
-            pestanas.forEach(t => {
-                const activa = t === tab;
-                t.setAttribute('aria-selected', activa);
-                t.tabIndex = activa ? 0 : -1;
-            });
-            paneles.forEach(p => {
-                p.hidden = p.id !== tab.getAttribute('aria-controls');
-            });
-        }
-
-        pestanas.forEach((tab, i) => {
-            tab.addEventListener('click', () => activarPestana(tab));
-            tab.addEventListener('keydown', e => {
-                if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-                const siguiente = pestanas[(i + (e.key === 'ArrowRight' ? 1 : -1) + pestanas.length) % pestanas.length];
-                activarPestana(siguiente);
-                siguiente.focus();
-            });
-        });
-
         // ----- Seleccionar todas las donaciones -----
         const todas = document.getElementById('seleccionarTodas');
-        const filas = document.querySelectorAll('input[name="donaciones"]');
+        if (todas) {
+            const filas = document.querySelectorAll('input[name="donaciones"]');
 
-        todas.addEventListener('change', () => {
-            filas.forEach(f => f.checked = todas.checked);
-        });
-        filas.forEach(f => f.addEventListener('change', () => {
-            todas.checked = [...filas].every(x => x.checked);
-        }));
+            todas.addEventListener('change', () => {
+                filas.forEach(f => f.checked = todas.checked);
+            });
+            filas.forEach(f => f.addEventListener('change', () => {
+                todas.checked = [...filas].every(x => x.checked);
+            }));
+        }
+
+        // ----- Panel de la derecha -----
+        const panel = document.getElementById('panel-resultados');
+
+        if (panel) {
+            // pestañas de los dos rankings
+            const pestanas = [...panel.querySelectorAll('.pestana')];
+            const paneles = panel.querySelectorAll('.panel-ranking');
+
+            function activarPestana(tab) {
+                pestanas.forEach(t => {
+                    const activa = t === tab;
+                    t.setAttribute('aria-selected', activa);
+                    t.tabIndex = activa ? 0 : -1;
+                });
+                paneles.forEach(p => {
+                    p.hidden = p.id !== tab.getAttribute('aria-controls');
+                });
+            }
+
+            pestanas.forEach((tab, i) => {
+                tab.addEventListener('click', () => activarPestana(tab));
+                tab.addEventListener('keydown', e => {
+                    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+                    const siguiente = pestanas[(i + (e.key === 'ArrowRight' ? 1 : -1) + pestanas.length) % pestanas.length];
+                    activarPestana(siguiente);
+                    siguiente.focus();
+                });
+            });
+
+            // "Ver datos" de cada entidad: muestra u oculta la fila de abajo
+            panel.querySelectorAll('[data-ver-mas]').forEach(boton => {
+                boton.addEventListener('click', () => {
+                    const datos = boton.closest('tr').nextElementSibling;
+                    datos.hidden = !datos.hidden;
+                    boton.textContent = datos.hidden ? 'Ver datos ▾' : 'Ocultar datos ▴';
+                });
+            });
+
+            // cierra el panel sin recargar la página
+            function cerrarPanel() {
+                panel.remove();
+                document.querySelector('.asignacion').classList.remove('abierto');
+                document.querySelectorAll('.fila-elegida').forEach(f => f.classList.remove('fila-elegida'));
+                history.replaceState(null, '', '/admin/donaciones');
+            }
+
+            // Esc cierra el panel
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && panel.isConnected) cerrarPanel();
+            });
+
+            // un clic fuera del panel lo cierra (salvo sobre links, botones y campos, que hacen lo suyo)
+            document.addEventListener('click', e => {
+                if (!panel.isConnected || panel.contains(e.target)) return;
+                if (!document.body.contains(e.target)) return;
+                if (e.target.closest('a, button, input, label, summary, select, textarea')) return;
+                if (window.getSelection().toString()) return;
+                cerrarPanel();
+            });
+        }
     </script>
 {{/partial}}
 

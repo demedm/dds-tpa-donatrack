@@ -3,103 +3,360 @@
    Se carga después de admin.css
    ===================================================== */
 
-/* ===== ASIGNACIÓN: LISTA + RESULTADOS ===== */
+/* ===== PESTAÑAS DE VISTA (por asignar / ya asignadas) ===== */
+.vistas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.vista-tab {
+    margin-bottom: -1px;
+    padding: 0.7rem 1.4rem;
+    font-family: var(--font-main);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    background-color: var(--color-light-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: 14px 14px 0 0;
+    transition: var(--transition);
+}
+
+.vista-tab:hover {
+    color: var(--color-text);
+}
+
+.vista-tab[aria-current="page"] {
+    color: var(--color-text);
+    background-color: var(--color-light);
+    border-bottom-color: var(--color-light);
+}
+
+.vista-tab:focus-visible {
+    outline: 3px solid rgba(35, 166, 240, 0.4);
+    outline-offset: 2px;
+}
+
+
+/* ===== LISTA + PANEL ===== */
 .asignacion {
     display: grid;
-    grid-template-columns: minmax(340px, 4fr) 8fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
     align-items: start;
     margin-bottom: 1.5rem;
 }
 
-/* Lista de donaciones (izquierda) */
+.asignacion.abierto {
+    grid-template-columns: minmax(300px, 40%) minmax(0, 1fr);
+}
+
+.asignacion > * {
+    min-width: 0;
+}
+
+/* con el panel abierto la lista se angosta: se esconden las columnas secundarias */
+.asignacion.abierto .oc {
+    display: none;
+}
+
 .asignacion-lista {
     padding: 0;
 }
 
-.asignacion-lista .tabla-scroll {
-    max-height: 440px;
-    overflow: auto;
+.tabla-scroll {
+    position: relative;
 }
 
-/* El encabezado queda fijo si la lista es larga */
-.asignacion-lista .tabla thead th {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    background-color: var(--color-light);
+.asignacion-lista .tabla tbody tr.fila-elegida {
+    background-color: #dcefff;
+    box-shadow: inset 4px 0 0 var(--color-accent);
 }
 
-.boton-deposito {
-    display: inline-block;
-    padding: 0.45rem 1.1rem;
-    font-family: var(--font-main);
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--color-light);
-    text-decoration: underline;
-    background-color: var(--color-accent);
-    border-radius: 10px;
-    transition: var(--transition);
-}
-
-.boton-deposito:hover {
-    background-color: #1a8fd0;
-}
-
-.boton-flecha {
-    width: 44px;
-    height: 36px;
-    border-radius: 10px;
-}
-
-.boton-asignar {
-    display: inline-block;
-    padding: 0.45rem 1.1rem;
-    font-family: var(--font-main);
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--color-light);
-    background-color: var(--color-accent);
-    border-radius: 10px;
-    transition: var(--transition);
-}
-
-.boton-asignar:hover {
-    background-color: #1a8fd0;
-}
-
-/* ===== RESULTADOS DE ASIGNACIÓN (derecha) ===== */
-.resultados {
-    padding: 1.25rem 1.5rem 1.5rem;
-    background-color: var(--color-light);
-}
-
-.resultados-cabecera {
+.lista-cabecera {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 0.5rem 1.5rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 1.1rem 1.25rem 0;
 }
 
-.resultados-titulo {
-    padding-bottom: 0.6rem;
+.lista-titulo {
     font-family: var(--font-main);
     font-size: 1.15rem;
     font-weight: 700;
     color: var(--color-text-secondary);
 }
 
+.ayuda {
+    margin: 0.35rem 0 0.75rem;
+    padding: 0 1.25rem;
+    font-family: var(--font-main);
+    font-size: 0.95rem;
+    color: var(--color-text-secondary);
+}
+
+.vacio {
+    padding: 3rem 1rem;
+    font-family: var(--font-main);
+    font-size: 1.1rem;
+    text-align: center;
+    color: var(--color-text-secondary);
+}
+
+/* la fecha de vencimiento pasa debajo del nombre en pantallas angostas */
+.solo-angosto {
+    display: none;
+}
+
+@media (max-width: 800px) {
+    /* en celular el panel reemplaza a la lista */
+    .asignacion.abierto {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .asignacion.abierto .asignacion-lista {
+        display: none;
+    }
+
+    .asignacion-lista .oc {
+        display: none;
+    }
+
+    .solo-angosto {
+        display: inline;
+    }
+
+    .solo-ancho {
+        display: none;
+    }
+}
+
+@media (max-width: 700px) {
+    .tabla {
+        min-width: 0;
+    }
+}
+
+
+/* ===== TOCAR LA FILA ABRE EL DETALLE ===== */
+.asignacion-lista .tabla tbody tr {
+    position: relative;
+}
+
+.asignacion-lista .tabla tbody tr:hover {
+    background-color: #eef6fc;
+}
+
+/* el enlace del nombre se estira sobre toda la fila */
+.fila-enlace {
+    font-weight: 700;
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.fila-enlace::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.fila-enlace:focus-visible {
+    outline: none;
+}
+
+.fila-enlace:focus-visible::after {
+    outline: 3px solid rgba(35, 166, 240, 0.4);
+    outline-offset: -3px;
+}
+
+/* la casilla y los botones quedan por encima, para seguir funcionando */
+.asignacion-lista .col-check,
+.asignacion-lista .acciones {
+    position: relative;
+    z-index: 1;
+}
+
+
+/* ===== BOTONES DE CADA FILA ===== */
+.acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.4rem;
+}
+
+.boton-asignar,
+.boton-secundario {
+    display: inline-block;
+    padding: 0.4rem 0.9rem;
+    font-family: var(--font-main);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.boton-asignar {
+    color: var(--color-light);
+    background-color: var(--color-accent);
+    border: 1px solid var(--color-accent);
+}
+
+.boton-asignar:hover {
+    background-color: #1a8fd0;
+}
+
+.boton-secundario {
+    color: var(--color-text);
+    background-color: var(--color-light);
+    border: 1px solid var(--color-border);
+}
+
+.boton-secundario:hover {
+    border-color: var(--color-text-secondary);
+}
+
+.boton-asignar:focus-visible,
+.boton-secundario:focus-visible {
+    outline: 3px solid rgba(35, 166, 240, 0.4);
+    outline-offset: 2px;
+}
+
+/* texto cuando no hay botón de asignar (sin matchmaking) */
+.sin-accion {
+    display: block;
+    max-width: 22ch;
+    font-family: var(--font-main);
+    color: var(--color-text-secondary);
+}
+
+
+/* ===== DETALLES DE LA DONACIÓN (dentro del panel) ===== */
+.detalle-datos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 0.9rem 1.5rem;
+    margin: 0;
+    font-family: var(--font-main);
+}
+
+.detalle-datos dt {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--color-text-secondary);
+}
+
+.detalle-datos dd {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+}
+
+
+/* ===== PANEL DE LA DERECHA ===== */
+.resultados {
+    padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.panel-cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 1rem;
+}
+
+.panel-cabecera small {
+    display: block;
+    margin-top: 0.2rem;
+    font-family: var(--font-main);
+    font-size: 0.9rem;
+    color: var(--color-text-secondary);
+}
+
+@media (max-width: 700px) {
+    .resultados {
+        padding: 1rem;
+    }
+}
+
+/* interruptor Detalles | Entidades */
+.interruptor {
+    display: inline-flex;
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: 9px;
+}
+
+.interruptor a {
+    padding: 0.5rem 1.2rem;
+    font-family: var(--font-main);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    background-color: var(--color-light-secondary);
+    transition: var(--transition);
+}
+
+.interruptor a + a {
+    border-left: 1px solid var(--color-border);
+}
+
+.interruptor a:hover {
+    color: var(--color-text);
+}
+
+.interruptor a[aria-current="page"] {
+    color: var(--color-light);
+    background-color: var(--color-accent);
+}
+
+.interruptor a:focus-visible {
+    outline: 3px solid rgba(35, 166, 240, 0.4);
+    outline-offset: -3px;
+}
+
+/* texto de introducción de los rankings */
+.nota {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-main);
+    font-size: 1rem;
+    color: var(--color-text);
+}
+
+.ranking-titulo {
+    margin-bottom: 0.5rem;
+    font-family: var(--font-main);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--color-text-secondary);
+}
+
+/* pestañas, solo cuando hay dos rankings */
 .pestanas {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
+    border-bottom: 1px solid var(--color-border);
 }
 
 .pestana {
     position: relative;
-    margin-bottom: -1px; /* se funde con el borde del panel */
-    padding: 0.7rem 1.5rem;
+    margin-bottom: -1px;
+    padding: 0.6rem 1.25rem;
     font-family: var(--font-main);
     font-size: 1rem;
     font-weight: 700;
@@ -127,83 +384,149 @@
     outline-offset: 2px;
 }
 
-.panel-resultado {
-    padding: 1.5rem;
+.panel-ranking {
+    padding: 0.25rem 1rem;
     border: 1px solid var(--color-border);
+    border-top: none;
+    border-radius: 0 0 10px 10px;
 }
 
-/* Datos de la donación seleccionada */
-.seleccion-titulo {
-    margin-bottom: 1rem;
+.panel-ranking[hidden] {
+    display: none;
+}
+
+/* tabla de entidades */
+.tabla-entidades {
+    width: 100%;
+    border-collapse: collapse;
     font-family: var(--font-main);
-    font-size: 1.25rem;
+    color: var(--color-text);
+}
+
+.tabla-entidades th,
+.tabla-entidades td {
+    padding: 0.7rem 0.5rem;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.tabla-entidades tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.tabla-entidades th {
+    font-size: 0.9rem;
+    color: var(--color-text-secondary);
+}
+
+.tabla-entidades small {
+    display: block;
+    color: var(--color-text-secondary);
+}
+
+.tabla-entidades td:first-child,
+.tabla-entidades th:first-child {
+    width: 2rem;
+    color: var(--color-text-secondary);
+}
+
+.porque {
+    color: #1f7a4d;
+    font-weight: 700;
+}
+
+.tambien {
+    color: var(--color-accent);
+    font-weight: 700;
+}
+
+/* "Ver datos" de cada entidad */
+.ver-mas {
+    margin-top: 0.2rem;
+    padding: 0;
+    font-family: var(--font-main);
+    font-size: 0.85rem;
+    color: var(--color-accent);
+    text-decoration: underline;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.tabla-entidades tr.entidad-datos > td {
+    padding: 0.8rem 1rem;
+    background-color: var(--color-light-secondary);
+}
+
+.tabla-entidades tr.entidad-datos[hidden] {
+    display: none;
+}
+
+.datos-entidad {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.6rem 1.25rem;
+    margin: 0;
+}
+
+.datos-entidad dt {
+    font-size: 0.8rem;
     font-weight: 700;
     color: var(--color-text-secondary);
 }
 
-.seleccion-datos {
+.datos-entidad dd {
+    margin: 0;
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+}
+
+
+/* ===== CONFIRMACIÓN ANTES DE ASIGNAR / VENCER ===== */
+.confirmar {
+    display: inline-block;
+    vertical-align: top;
+}
+
+.confirmar > summary {
+    display: inline-block;
+    list-style: none;
+    cursor: pointer;
+}
+
+.confirmar > summary::-webkit-details-marker {
+    display: none;
+}
+
+.confirmar-form {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 2.5rem;
-    margin-bottom: 1.5rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-top: 0.4rem;
+    padding: 0.7rem 0.9rem;
     font-family: var(--font-main);
-    font-size: 1.05rem;
+    font-size: 0.9rem;
     color: var(--color-text);
+    background-color: var(--color-light);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
 }
 
-.seleccion-datos strong {
-    color: var(--color-text-secondary);
-}
-
-.seleccion-datos a {
-    color: var(--color-accent);
-}
-
-/* Caja con las entidades sugeridas */
-.caja-resultados {
-    min-height: 240px;
-    padding: 0.5rem 1rem;
-    border: 2px solid #7a7a7a;
-}
-
-.caja-resultados .tabla tbody tr:nth-child(odd) {
-    background-color: transparent;
-}
-
-.vacio {
-    padding: 3rem 1rem;
+.boton-confirmar {
+    padding: 0.4rem 0.9rem;
     font-family: var(--font-main);
-    font-size: 1.1rem;
-    text-align: center;
-    color: var(--color-text-secondary);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--color-light);
+    background-color: var(--color-accent);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: var(--transition);
 }
 
-/* ===== TABLA DE DONACIONES ===== */
-.tabla-donaciones {
-    margin-top: 0.25rem;
-}
-
-/* ===== RESPONSIVE ===== */
-@media (max-width: 1100px) {
-    .asignacion {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media (max-width: 700px) {
-    .resultados {
-        padding: 1rem;
-    }
-
-    .panel-resultado {
-        padding: 1rem;
-    }
-
-    .pestana {
-        padding: 0.6rem 1rem;
-    }
-
-    .seleccion-datos {
-        gap: 0.5rem 1.5rem;
-    }
+.boton-confirmar:hover {
+    background-color: #1a8fd0;
 }
