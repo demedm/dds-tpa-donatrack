@@ -35,7 +35,7 @@ public class AutenticacionRepositorio {
     if (personaExistente != null) {
       throw new MailAlreadyRegisteredException(mail);
     }
-
-    return new Usuario(Rol.strTo(rol), mail, password);}
-
+    String hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt());
+    return new Usuario(Rol.strTo(rol), mail, hashedPassword);
+  }
 }
