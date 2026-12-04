@@ -3,7 +3,6 @@ package ar.edu.utn.frba.dds.grpcServiceImplementation;
 import ar.edu.utn.frba.dds.model.EstadoRuta;
 import ar.edu.utn.frba.dds.repositories.EntregaRepositorio;
 import ar.edu.utn.frba.dds.repositories.RutaRepositorio;
-import ar.edu.utn.frba.dds.repositories.UsuarioRepositorio;
 import ar.edu.utn.frba.dds.repositories.autenticacion.JwtRepositorio;
 import ar.edu.utn.frba.dds.repositories.autenticacion.Rol;
 import ar.edu.utn.frba.dds.scripts.dto.autenticacion.UsuarioLogueado;
@@ -26,7 +25,6 @@ public class GrpcServiceRutasImplementation extends RutaServiceGrpc.RutaServiceI
   public void mostrarRutas(RutasRequest request, StreamObserver<RutasResponse> responseObserver) {
     try {
       UsuarioLogueado usuarioLogueado = JwtRepositorio.Instance.obtenerUsuario(request.getToken());
-      UsuarioRepositorio.Instance.buscarPorId(usuarioLogueado.getId());
       if (usuarioLogueado.getRol() != Rol.ADMIN) {
         responseObserver.onError(Status.PERMISSION_DENIED
             .withDescription("Usuario no tiene permisos suficientes.")
