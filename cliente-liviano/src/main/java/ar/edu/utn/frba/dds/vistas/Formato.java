@@ -32,6 +32,16 @@ public class Formato {
         };
     }
 
+    public static String algoritmo(String clave) {
+        if (clave == null || clave.isBlank()) return "—";
+
+        return switch (clave) {
+            case "COMPATIBILIDAD" -> "Compatibilidad";
+            case "SUBATENDIDOS" -> "Sub-atendidos";
+            default -> texto(clave);
+        };
+    }
+
     public static String estadoLogistica(String estado) {
         if (estado == null || estado.isBlank()) return "Sin estado";
 

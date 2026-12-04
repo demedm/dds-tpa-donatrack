@@ -258,6 +258,9 @@ public class GrpcClientGestionDonacionesImplementation extends DonacionClient {
       dto.setDireccion(p.getDireccion());
       dto.setMails(new ArrayList<>(p.getMailsList()));
       dto.setTelefono(p.getTelefono());
+      dto.setNecesita(p.getNecesita());
+      dto.setUnidad(p.getUnidad());
+      dto.setDonacionesTrimestre(p.getDonacionesTrimestre());
       dtos.add(dto);
     }
     return dtos;

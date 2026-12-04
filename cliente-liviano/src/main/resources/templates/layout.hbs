@@ -136,6 +136,20 @@
 
         <p class="footer-copyright">Copyright 2026. Todos los derechos reservados.</p>
     </footer>
+
+    /*
+        //ocultar header al bajar y lo muestra al subir
+        (() => {
+            let ultimoScroll = window.scrollY;
+            const header = document.querySelector('.header');
+            window.addEventListener('scroll', () => {
+                const actual = window.scrollY;
+                header.classList.toggle('header-oculto', actual > ultimoScroll && actual > 80);
+                ultimoScroll = actual;
+            }, { passive: true});
+
+        })();
+*/
 </body>
 
 
