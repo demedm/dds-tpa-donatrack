@@ -75,9 +75,9 @@
 .panel-card {
     background-color: var(--color-light);
     border: 1px solid var(--color-border);
-    border-radius: 8px;
+    border-radius: 4px;
     padding: 2rem 2.25rem;
-    box-shadow: var(--shadow);
+    box-shadow: none;
 }
 
 .panel-card h2 {
@@ -102,7 +102,7 @@
     color: var(--color-light);
     background-color: var(--color-complementary);
     border: none;
-    border-radius: 6px;
+    border-radius: 3px;
     text-decoration: none;
     cursor: pointer;
     transition: var(--transition);
@@ -124,7 +124,7 @@
     color: var(--color-primary);
     background-color: var(--color-light);
     border: 2px solid var(--color-complementary);
-    border-radius: 6px;
+    border-radius: 3px;
     text-decoration: none;
     transition: var(--transition);
 }
@@ -235,13 +235,9 @@
 }
 
 .tag,
-.badge {
-    display: inline-block;
-    padding: 0.3rem 0.75rem;
-    font-family: var(--font-secondary);
-    font-size: 0.85rem;
-    font-weight: 700;
-    border-radius: 999px;
+.badge,
+.badge-estado {
+    border-radius: 4px;
 }
 
 .tag {
@@ -285,13 +281,12 @@
 
 .adjunto {
     display: block;
-    border-radius: 6px;
+    border-radius: 3px;
     overflow: hidden;
     border: 1px solid var(--color-border);
-    box-shadow: var(--shadow);
+    box-shadow: none;
     transition: var(--transition);
 }
-
 .adjunto:hover {
     transform: translateY(-3px);
 }
@@ -371,11 +366,10 @@
     background-color: var(--color-light-secondary);
     border: 1px solid var(--color-border);
     border-top: 4px solid var(--color-primary);
-    border-radius: 8px;
-    box-shadow: var(--shadow);
+    border-radius: 4px;
+    box-shadow: none;
     transition: var(--transition);
 }
-
 .card-item:hover {
     transform: translateY(-3px);
     border-top-color: var(--color-complementary);
@@ -429,7 +423,7 @@
     font-size: 0.9rem;
     color: var(--color-primary);
     background-color: rgba(172, 205, 68, 0.25);
-    border-radius: 6px;
+    border-radius: 3px;
     text-decoration: none;
     transition: var(--transition);
 }
