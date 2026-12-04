@@ -97,4 +97,18 @@ public class EntregaRepositorio implements WithSimplePersistenceUnit {
             .getResultList();
   }
 
+  public Entrega buscarEntregaDeDonacion(Long donacionId) {
+    Entrega resultado;
+    try {
+      resultado = entityManager()
+          .createQuery("from Entrega e where e.donacionId = :id", Entrega.class)
+          .setParameter("id", donacionId)
+          .getSingleResult();
+      return resultado;
+    } catch (Exception e) {
+      System.err.println(e.getMessage());
+      return null;
+    }
+  }
+
 }

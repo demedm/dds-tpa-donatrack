@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.controllers;
 
 import ar.edu.utn.frba.dds.dto.UsuarioLogueado;
 import ar.edu.utn.frba.dds.repositorios.JwtRepositorio;
+import ar.edu.utn.frba.dds.session.Rol;
 import io.javalin.http.Context;
 import org.jetbrains.annotations.NotNull;
 
@@ -35,6 +36,22 @@ public class DonacionController {
       }
     } catch (Exception e) {
       ctx.redirect("/");
+    }
+  }
+
+  public void verDonaciones(Context ctx) {
+    String token = ctx.cookie("session");
+    if (token == null || token.isBlank()) {
+      ctx.status(401).result("No tienes permisos para ver esta página.");
+      return;
+    }
+    UsuarioLogueado usuario = JwtRepositorio.Instance.obtenerUsuario(token);
+    if (usuario.getRol() == Rol.BENEFICIARIO) {
+      new BeneficiarioController().donacionesAsignadas(ctx);
+    } else if (usuario.getRol() == Rol.DONANTE) {
+      new DonanteController().misDonaciones(ctx);
+    } else {
+      new AdminController().mostrarDonaciones(ctx);
     }
   }
 

@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.controllers;
 import ar.edu.utn.frba.dds.clients.GrpcClientImplementation.GrpcClientGestionDonacionesImplementation;
 import ar.edu.utn.frba.dds.dto.SegmentadaPanelDTO;
 import ar.edu.utn.frba.dds.dto.UsuarioLogueado;
+import ar.edu.utn.frba.dds.server.Server;
 import ar.edu.utn.frba.dds.vistas.Filtros;
 import ar.edu.utn.frba.dds.vistas.Formato;
 import io.javalin.http.Context;
@@ -14,7 +15,8 @@ import java.util.Map;
 
 public class BeneficiarioController {
 
-  private final GrpcClientGestionDonacionesImplementation gestionDonaciones = new GrpcClientGestionDonacionesImplementation();
+  private final GrpcClientGestionDonacionesImplementation gestionDonaciones =
+      Server.getGestionDonaciones();
 
   //pantalla 9
   public void donacionesAsignadas(Context ctx){

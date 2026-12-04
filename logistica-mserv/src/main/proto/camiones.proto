@@ -6,6 +6,8 @@ option java_package = "com.camionesServiceGrpc.grpc";
 service CamionesService {
   rpc MostrarCamiones (CamionesRequest) returns (CamionesResponse);
   rpc MostrarCamion (CamionRequest) returns (CamionResponse);
+  rpc ObtenerCamionesPorDonaciones (ObtenerCamionesPorDonacionesRequest)
+      returns (ObtenerCamionesPorDonacionesResponse);
 }
 
 message CamionesRequest {
@@ -42,4 +44,12 @@ message CamionRequest {
 
 message CamionResponse {
   Camion camion = 1;
+}
+
+message ObtenerCamionesPorDonacionesRequest {
+  repeated int64 donacionesIds = 1;
+}
+
+message ObtenerCamionesPorDonacionesResponse {
+  repeated string patentes = 1;
 }

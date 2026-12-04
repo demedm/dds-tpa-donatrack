@@ -12,6 +12,7 @@ import ar.edu.utn.frba.dds.dto.PlanificacionManualRequest;
 import ar.edu.utn.frba.dds.dto.UsuarioLogueado;
 import ar.edu.utn.frba.dds.repositorios.JwtRepositorio;
 import ar.edu.utn.frba.dds.repositorios.UbicacionesRepositorio;
+import ar.edu.utn.frba.dds.server.Server;
 import com.camionesServiceGrpc.grpc.CamionResponse;
 import com.camionesServiceGrpc.grpc.CamionesResponse;
 import com.rutasServiceGrpc.grpc.RutasResponse;
@@ -27,10 +28,11 @@ import java.util.Map;
 public class LogisticaController {
   private final GrpcClientCamionImplementation clientCamiones;
   private final GrpcClientRutaImplementation clientRutas;
+  private final GrpcClientLogisticaImplementation grpcLogisticaClient = Server.getClientLogistica();
 
   public LogisticaController() {
-    this.clientCamiones = new GrpcClientCamionImplementation();
-    this.clientRutas = new GrpcClientRutaImplementation();
+    this.clientCamiones = Server.getClientCamiones();
+    this.clientRutas = Server.getClientRuta();
   }
 
   public void mostrarCamiones(Context ctx) {
@@ -204,28 +206,40 @@ public class LogisticaController {
 
     ctx.render("admin/logistica/formulario-camion.hbs", modelo);
   }
-  private final GrpcClientLogisticaImplementation grpcLogisticaClient = new GrpcClientLogisticaImplementation();
 
   public void entregasEnCurso(Context ctx) {
     // Long idUsuario = Long.parseLong(ctx.pathParam("idUsuario"));
     String token = ctx.cookie("session");
+    if (token == null || token.isBlank()) {
+      ctx.status(401).json(
+          Map.of("error", "Sesión no válida")
+      );
+      return;
+    }
     Long idUsuario = JwtRepositorio.Instance.obtenerUsuario(token).getId();
     List enCurso = grpcLogisticaClient.obtenerEntregasEnCurso(idUsuario);
+    if (enCurso == null) {
+      ctx.status(502).json(
+          Map.of("error", "No se pudieron obtener las entregas")
+      );
+      return;
+    }
 
     String accept = ctx.header("Accept");
     if (accept != null && accept.contains("application/json")) {
       ctx.json(enCurso);
       return;
     }
-
+    /*
     UsuarioLogueado usuarioLogueado = ctx.attribute("usuarioLogueado");
     Map<String, Object> model = new HashMap<>();
     model.put("logueado", usuarioLogueado != null);
     model.put("esBeneficiario", usuarioLogueado != null && "BENEFICIARIO".equalsIgnoreCase(String.valueOf(usuarioLogueado.getRol())));
     model.put("idUsuario", idUsuario);
     model.put("enCurso", enCurso);
-
     ctx.render("beneficiarios/necesidades/entregas-en-curso.hbs", model);
+    */
+    ctx.json(enCurso);
   }
 
   public void entregasEnCursoAdmin(@NotNull Context ctx) {

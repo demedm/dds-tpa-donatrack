@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.clients.GrpcClientImplementation;
 
+import ar.edu.utn.frba.dds.clients.GrpcClientImplementation.GrpcClient.DonacionClient;
 import ar.edu.utn.frba.dds.dto.NecesidadDto;
 import ar.edu.utn.frba.dds.dto.PeticionDto;
 import ar.edu.utn.frba.dds.dto.SubcategoriaDTO;
@@ -11,20 +12,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public class GrpcClientNecesidadImplementation {
+public class GrpcClientNecesidadImplementation extends DonacionClient {
 
     private final NecesidadServiceGrpc.NecesidadServiceBlockingStub stub;
-    private final ManagedChannel channel;
 
     public GrpcClientNecesidadImplementation() {
-        String host = System.getenv().getOrDefault("DONACIONES_GRPC_HOST", "localhost");
-        int port = Integer.parseInt(System.getenv().getOrDefault("DONACIONES_GRPC_PORT", "9090"));
-
-        this.channel = ManagedChannelBuilder
-            .forAddress(host, port)
-            .usePlaintext()
-            .build();
-
+        // el canal (con DONACIONES_GRPC_HOST y DONACIONES_GRPC_PORT) lo crea DonacionClient
         this.stub = NecesidadServiceGrpc.newBlockingStub(channel);
     }
 

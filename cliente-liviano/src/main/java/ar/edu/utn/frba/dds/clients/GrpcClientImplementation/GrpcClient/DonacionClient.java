@@ -3,6 +3,8 @@ package ar.edu.utn.frba.dds.clients.GrpcClientImplementation.GrpcClient;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
 
+import java.util.concurrent.TimeUnit;
+
 public class DonacionClient {
   protected String host;
   protected int port;
@@ -16,5 +18,22 @@ public class DonacionClient {
         .forAddress(host, port)
         .usePlaintext()
         .build();
+  }
+
+  public void cerrarCanal() {
+    if (channel == null || channel.isShutdown()) {
+      return;
+    }
+
+    channel.shutdown();
+
+    try {
+      if (!channel.awaitTermination(5, TimeUnit.SECONDS)) {
+        channel.shutdownNow();
+      }
+    } catch (InterruptedException e) {
+      channel.shutdownNow();
+      Thread.currentThread().interrupt();
+    }
   }
 }

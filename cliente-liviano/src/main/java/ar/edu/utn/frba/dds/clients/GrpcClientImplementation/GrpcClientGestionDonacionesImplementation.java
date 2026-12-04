@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.clients.GrpcClientImplementation;
 
+import ar.edu.utn.frba.dds.clients.GrpcClientImplementation.GrpcClient.DonacionClient;
 import ar.edu.utn.frba.dds.dto.DonanteDTO;
 import ar.edu.utn.frba.dds.dto.EntidadDTO;
 import ar.edu.utn.frba.dds.dto.RankingDTO;
@@ -13,19 +14,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-public class GrpcClientGestionDonacionesImplementation  {
+public class GrpcClientGestionDonacionesImplementation extends DonacionClient {
   private final GestionDonacionesServiceGrpc.GestionDonacionesServiceBlockingStub stub;
 
-  private final ManagedChannel channel;
-
   public GrpcClientGestionDonacionesImplementation() {
-    String host = System.getenv().getOrDefault("DONACIONES_GRPC_HOST", "localhost");
-    int port = Integer.parseInt(System.getenv().getOrDefault("DONACIONES_GRPC_PORT", "9090"));
-
-    this.channel = ManagedChannelBuilder
-        .forAddress(host, port)
-        .usePlaintext()
-        .build();
 
     this.stub = GestionDonacionesServiceGrpc.newBlockingStub(channel);
   }

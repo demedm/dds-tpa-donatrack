@@ -28,6 +28,7 @@ public class Router {
     app.post("/auth/login", authController::login);
     app.post("/auth/registro", authController::registro);
     app.post("/donantes/importar", donanteController::importarDonantesDesdeCsv);
+    // app.put("/donaciones/{id}/estado", estadoEntregaController::cambiarEstado);
     //Vistas
 
     // LIMPIEZA-VISTAS-VIEJAS: la página de inicio del servicio era del boceto anterior al cliente liviano.

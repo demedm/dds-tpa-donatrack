@@ -259,8 +259,7 @@ public class PlanificacionRepositorio implements WithSimplePersistenceUnit {
           }
         }
 
-        Ruta ruta = new Ruta(entregas);
-        ruta.asignarCamion(camion);
+        Ruta ruta = new Ruta(entregas, camion);
         camion.asignarRuta();
         entityManager().persist(ruta);
       }
