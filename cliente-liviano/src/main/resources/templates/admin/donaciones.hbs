@@ -50,13 +50,16 @@
         {{/if}}
 
         <!-- Barra de búsqueda, filtros y acción principal -->
-        <div class="admin-barra">
-            <form action="/admin/donaciones" method="GET" class="busqueda" role="search" id="form-filtros">
+        <div class="admin-barra barra-donaciones">
+            <form action="/admin/donaciones" method="GET" class="busqueda filtros" role="search" id="form-filtros">
                 <input type="hidden" name="vista" value="{{#if vistaOtras}}otras{{else}}asignar{{/if}}">
 
-                <div class="campo campo-compacto">
+                <div class="campo campo-compacto campo-busqueda">
                     <label class="sr-only" for="buscar">Buscar</label>
-                    <input type="search" id="buscar" name="q" value="{{q}}" placeholder="Buscar por bien, donante…">
+                    <button type="submit" class="lupa" aria-label="Buscar">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    </button>
+                    <input type="search" id="buscar" name="q" value="{{q}}" placeholder="Buscar por bien o donante">
                 </div>
 
                 <div class="campo campo-compacto">
@@ -93,18 +96,14 @@
                     </div>
                 {{/if}}
 
-                <button type="submit" class="boton-icono boton-buscar" aria-label="Buscar">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                </button>
-
                 {{#if hayFiltros}}
                     <a href="/admin/donaciones{{#if vistaOtras}}?vista=otras{{/if}}" class="enlace-accion">Limpiar filtros</a>
                 {{/if}}
             </form>
 
-            <a href="/admin/donaciones/nueva" class="boton-rojo">
-                Registrar
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            <a href="/admin/donaciones/nueva" class="boton-rojo boton-registrar">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Registrar donación
             </a>
         </div>
         <!-- ===== PESTAÑAS DE VISTA ===== -->

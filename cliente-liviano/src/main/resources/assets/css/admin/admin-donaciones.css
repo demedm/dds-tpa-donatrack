@@ -42,6 +42,93 @@
 }
 
 
+/* ===== BARRA DE FILTROS Y "REGISTRAR" ===== */
+.barra-donaciones {
+    align-items: flex-start;
+    gap: 1rem 1.5rem;
+}
+
+.filtros {
+    display: flex;
+    flex: 1 1 520px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+/* el buscador ocupa el lugar que sobra y lleva la lupa adentro */
+.filtros .campo-busqueda {
+    position: relative;
+    flex: 2 1 260px;
+}
+
+.filtros .campo-busqueda input {
+    width: 100%;
+    padding-left: 2.9rem;
+}
+
+.lupa {
+    position: absolute;
+    top: 50%;
+    left: 0.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    color: var(--color-text-secondary);
+    background: none;
+    border: none;
+    border-radius: 6px;
+    transform: translateY(-50%);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.lupa:hover {
+    color: var(--color-accent);
+}
+
+.lupa:focus-visible {
+    outline: 3px solid rgba(35, 166, 240, 0.4);
+    outline-offset: 0;
+}
+
+.filtros .campo-compacto:not(.campo-busqueda) {
+    flex: 1 1 170px;
+}
+
+.filtros .campo-compacto select {
+    width: 100%;
+}
+
+.boton-registrar {
+    flex: none;
+    white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+    .barra-donaciones {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    /* en columna, el "flex-basis" se usaría como alto: se anula */
+    .filtros {
+        flex: none;
+    }
+
+    /* en celular "Registrar" va arriba y ocupa todo el ancho */
+    .boton-registrar {
+        order: -1;
+    }
+
+    .filtros .campo-compacto:not(.campo-busqueda) {
+        flex: 1 1 140px;
+    }
+}
+
+
 /* ===== LISTA + PANEL ===== */
 .asignacion {
     display: grid;
