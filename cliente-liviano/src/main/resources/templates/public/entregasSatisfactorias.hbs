@@ -1,27 +1,28 @@
 {{#partial "estilos"}}
-    <link rel="stylesheet" href="/assets/css/entregas-satisfactorias.css">
+    <link rel="stylesheet" href="/assets/css/publico.css">
 {{/partial}}
 
 {{#partial "contenido"}}
-    <section class="panel-header">
-        <div class="panel-header-inner">
-            <div>
-                <h1 class="panel-titulo">Entregas satisfactorias</h1>
-                <p class="panel-subtitulo">Tu ayuda hace la diferencia, conocé algunas de nuestras ayudas.
-                    Mira más en nuestras redes!</p>
-            </div>
+    <section class="legal-hero">
+        <div class="legal-hero-contenido">
+            <span class="legal-etiqueta">Impacto Real</span>
+            <h1 class="legal-titulo">Entregas satisfactorias</h1>
+            <p class="legal-subtitulo">
+                Tu ayuda hace la diferencia, conocé algunas de nuestras entregas. Esta página se actualiza con cada entrega ¡Mirá más en nuestras redes!
+            </p>
         </div>
     </section>
 
-    <section class="panel-cuerpo">
-        <div class="panel-contenedor">
-            <div class="panel-card">
-                <div class="panel-card-header">
-                    <h2>Últimas entregas realizadas con éxito</h2>
-                </div>
+    <section class="legal-cuerpo">
+        <div class="legal-documento">
+            <h2 class="legal-documento-titulo">Últimas entregas realizadas con éxito</h2>
 
-                <p id="mensaje" class="estado-texto">Cargando...</p>
-                <div id="galeria" class="galeria-entregas"></div>
+            <p id="mensaje" class="estado-texto">Cargando...</p>
+            <div id="galeria" class="galeria-entregas"></div>
+
+            <div class="legal-pie-doc">
+                <span>Registro fotográfico verificado por nuestra red solidaria</span>
+                <a href="/" class="legal-volver">← Volver al inicio</a>
             </div>
         </div>
     </section>
@@ -53,8 +54,7 @@
                         link.rel = 'noopener';
                         link.innerHTML =
                                 '<img src="' + url + '" alt="Entrega satisfactoria">' +
-                                '<div class="entrega-card-pie">' +
-                                '</div>';
+                                '<div class="entrega-card-pie">Ver imagen →</div>';
                         document.getElementById('galeria').appendChild(link);
                     });
                 })

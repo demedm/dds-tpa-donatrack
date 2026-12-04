@@ -10,8 +10,8 @@
                 <a class="link-volver" href="/necesidades">← Volver a mis necesidades</a>
                 <h1 class="panel-titulo">{{necesidad.descripcion}}</h1>
                 <div class="detalle-badges">
-                    <span class="tag">{{necesidad.tipo}}</span>
-                    <span class="badge">{{necesidad.estado}}</span>
+                    <span class="badge">{{necesidad.tipo}}</span>
+                    <span class="badge">{{necesidad.estadoFormateado}}</span>
                     {{#if necesidad.esRecurrente}}
                         <span class="badge badge-info">Próximo vencimiento el {{necesidad.proximoVencimiento}}</span>
                         {{#if necesidad.estaVencida}}

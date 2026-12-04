@@ -46,4 +46,10 @@ public class NecesidadDto {
     public boolean isEstaVencida() {
         return this.vencida;
     }
+
+    public String getEstadoFormateado() {
+        if (this.estado == null) return "";
+        String limpio = this.estado.replace("_", " ").toLowerCase();
+        return limpio.substring(0, 1).toUpperCase() + limpio.substring(1);
+    }
 }
