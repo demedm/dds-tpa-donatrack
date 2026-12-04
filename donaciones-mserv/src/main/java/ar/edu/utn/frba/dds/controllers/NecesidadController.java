@@ -60,11 +60,13 @@ public class NecesidadController implements WithSimplePersistenceUnit{
         withTransaction(() -> {
             NecesidadRepository.getInstance().guardar(necesidad);
         });
-        if (accept !=null && accept.contains("text/html")) {
-            ctx.redirect("/necesidades/" + necesidad.getId());
-        } else {
-            ctx.status(201).json(necesidad);
-        }
+        // LIMPIEZA-VISTAS-VIEJAS: la rama HTML era del boceto anterior al cliente liviano (que usa gRPC).
+        // if (accept !=null && accept.contains("text/html")) {
+        //     ctx.redirect("/necesidades/" + necesidad.getId());
+        // } else {
+        //     ctx.status(201).json(necesidad);
+        // }
+        ctx.status(201).json(necesidad);
     }
 
     public void agregarPeticion(Context ctx){
@@ -102,11 +104,13 @@ public class NecesidadController implements WithSimplePersistenceUnit{
         withTransaction(()->{
             NecesidadRepository.getInstance().actualizar(necesidad);
         });
-        if (accept !=null && accept.contains("text/html")) {
-            ctx.redirect("/necesidades/" + necesidad.getId());
-        } else {
-            ctx.status(201).json(necesidad);
-        }
+        // LIMPIEZA-VISTAS-VIEJAS: la rama HTML era del boceto anterior al cliente liviano (que usa gRPC).
+        // if (accept !=null && accept.contains("text/html")) {
+        //     ctx.redirect("/necesidades/" + necesidad.getId());
+        // } else {
+        //     ctx.status(201).json(necesidad);
+        // }
+        ctx.status(201).json(necesidad);
     }
 
     public void showNecesidad(Context ctx){
@@ -116,15 +120,17 @@ public class NecesidadController implements WithSimplePersistenceUnit{
         if(necesidad == null){
             throw new NotFoundResponse("Necesidad no encontrada");
         }
-        String accept =ctx.header("Accept");
-        if (accept !=null && accept.contains("text/html")){
-            Map<String, Object> model = new HashMap<>();
-            model.put("necesidad",necesidad);
-
-            ctx.render("necesidadDetalle.hbs",model);
-        }else{
-            ctx.json(necesidad);
-        }
+        // LIMPIEZA-VISTAS-VIEJAS: la rama HTML (necesidadDetalle.hbs) era del boceto anterior al cliente liviano.
+        // String accept =ctx.header("Accept");
+        // if (accept !=null && accept.contains("text/html")){
+        //     Map<String, Object> model = new HashMap<>();
+        //     model.put("necesidad",necesidad);
+        //
+        //     ctx.render("necesidadDetalle.hbs",model);
+        // }else{
+        //     ctx.json(necesidad);
+        // }
+        ctx.json(necesidad);
     }
 
     public void actualizarVencidas() {
@@ -153,16 +159,18 @@ public class NecesidadController implements WithSimplePersistenceUnit{
         }else{
             necesidades = NecesidadRepository.getInstance().findAll();
         }
-        String accept =ctx.header("Accept");
-        if (accept !=null && accept.contains("text/html")){
-            Map<String, Object> model = new HashMap<>();
-            model.put("necesidades",necesidades);
-            model.put("entidadId",entidadId);
-
-            ctx.render("necesidades.hbs",model);
-        }else{
-            ctx.json(necesidades);
-        }
+        // LIMPIEZA-VISTAS-VIEJAS: la rama HTML (necesidades.hbs) era del boceto anterior al cliente liviano.
+        // String accept =ctx.header("Accept");
+        // if (accept !=null && accept.contains("text/html")){
+        //     Map<String, Object> model = new HashMap<>();
+        //     model.put("necesidades",necesidades);
+        //     model.put("entidadId",entidadId);
+        //
+        //     ctx.render("necesidades.hbs",model);
+        // }else{
+        //     ctx.json(necesidades);
+        // }
+        ctx.json(necesidades);
     }
 
     public List<Necesidad> showNecesidadesRecurrentes(){
