@@ -51,7 +51,11 @@ public class MonitoreoRepositorio implements WithSimplePersistenceUnit {
       boolean estaSuscripto = suscripcion.getPatentes().contains(ubicacion.getPatente());
 
       if (recibeTodos || estaSuscripto) {
-        suscripcion.enviar(ubicacion);
+        if (!suscripcion.enviar(ubicacion)) {
+          // el cliente se desconectó: se descarta para que no haga fallar las próximas ubicaciones
+          suscripciones.remove(suscripcion);
+          System.out.println("Suscripción de ubicaciones descartada: el cliente ya no escucha.");
+        }
       }
     }
   }

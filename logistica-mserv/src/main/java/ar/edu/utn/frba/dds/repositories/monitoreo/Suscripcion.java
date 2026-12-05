@@ -17,11 +17,19 @@ public class Suscripcion {
 
   // syncronized previene que dos reportes concurrentes escriban al mismo tiempo sobre el
   // mismo stream (previene hilos)
-  public synchronized void enviar(UbicacionCamionEvento ubicacion) {
+  // Devuelve false si el cliente ya no está escuchando (conexión cerrada o cancelada), para que
+  // quien publica pueda descartar esta suscripción en lugar de fallar en cada ubicación nueva.
+  public synchronized boolean enviar(UbicacionCamionEvento ubicacion) {
     try {
       streamObserver.onNext(ubicacion);
+      return true;
     } catch (Exception e) {
-      streamObserver.onError(e);
+      try {
+        streamObserver.onError(e);
+      } catch (Exception cierreYaHecho) {
+        // la llamada ya estaba cerrada: no hay nada más que avisarle
+      }
+      return false;
     }
   }
 
