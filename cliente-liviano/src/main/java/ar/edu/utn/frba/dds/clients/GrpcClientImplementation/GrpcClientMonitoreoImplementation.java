@@ -12,6 +12,8 @@ import io.grpc.stub.ClientCallStreamObserver;
 import io.grpc.stub.ClientResponseObserver;
 import io.grpc.stub.StreamObserver;
 
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
@@ -19,6 +21,17 @@ public class GrpcClientMonitoreoImplementation extends LogisticaClient {
 
   private final MonitoreoServiceGrpc.MonitoreoServiceStub stub;
   private ClientCallStreamObserver<SuscripcionUbicacionesRequest> stream;
+
+  // Si el flujo de ubicaciones se corta (por ejemplo, al reiniciar logística), se vuelve a abrir solo.
+  private static final long SEGUNDOS_ENTRE_REINTENTOS = 1;
+  private final ScheduledExecutorService reintentos = Executors.newSingleThreadScheduledExecutor(r -> {
+    Thread hilo = new Thread(r, "reconexion-ubicaciones");
+    hilo.setDaemon(true);
+    return hilo;
+  });
+  // Cada suscripción tiene un número: un corte de una suscripción vieja o cancelada a propósito
+  // no abre otra.
+  private volatile long generacion = 0;
 
   public GrpcClientMonitoreoImplementation() {
     String host = System.getenv().getOrDefault("LOGISTICA_GRPC_HOST", "localhost");
@@ -55,6 +68,7 @@ public class GrpcClientMonitoreoImplementation extends LogisticaClient {
 
   private void iniciarStream(SuscripcionUbicacionesRequest request,
                              Consumer<UbicacionCamionEvento> recibirUbicacion) {
+    final long miGeneracion = ++generacion;
     stub.suscripcionUbicaciones(
         request,
         new ClientResponseObserver<
@@ -85,15 +99,31 @@ public class GrpcClientMonitoreoImplementation extends LogisticaClient {
                     + throwable.getMessage()
             );
             stream = null;
+            reintentar(miGeneracion, request, recibirUbicacion);
           }
 
           @Override
           public void onCompleted() {
             System.out.println("El servidor finalizó el stream.");
             stream = null;
+            reintentar(miGeneracion, request, recibirUbicacion);
           }
         }
     );
+  }
+
+  private void reintentar(long deGeneracion, SuscripcionUbicacionesRequest request,
+                          Consumer<UbicacionCamionEvento> recibirUbicacion) {
+    if (deGeneracion != generacion) {
+      return;   // la suscripción ya fue reemplazada o cancelada a propósito
+    }
+    System.out.println("Se reintenta suscribir a las ubicaciones en "
+        + SEGUNDOS_ENTRE_REINTENTOS + " segundos.");
+    reintentos.schedule(() -> {
+      if (deGeneracion == generacion) {
+        iniciarStream(request, recibirUbicacion);
+      }
+    }, SEGUNDOS_ENTRE_REINTENTOS, TimeUnit.SECONDS);
   }
 
   public void procesarUbicacion(UbicacionCamionEvento ubicacion) {
@@ -103,6 +133,7 @@ public class GrpcClientMonitoreoImplementation extends LogisticaClient {
   }
 
   public void dejarDeSeguirUbicaciones() {
+    generacion++;   // invalida los reintentos de la suscripción actual
 
     if (stream != null) {
       stream.cancel("El cliente ya no necesita actualizaciones", null);
