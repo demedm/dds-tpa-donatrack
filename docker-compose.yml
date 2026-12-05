@@ -39,6 +39,11 @@ services:
       MAIL_FROM: ${MAIL_FROM}
     # al arrancar, donaciones registra al administrador también en logística (gRPC, puerto 9091):
     # si logística todavía no escucha, el administrador no se crea. Por eso espera a que esté lista.
+
+      TWILIO_ACCOUNT_SID: ${}
+      TWILIO_AUTH_TOKEN: ${}
+      TWILIO_FROM_PHONE: ${}
+
     depends_on:
       db:
         condition: service_healthy

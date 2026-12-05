@@ -27,6 +27,8 @@
     --font-tittles: 'Special Gothic Expanded One', sans-serif;
     --font-main: 'Spinnaker', sans-serif;
     --font-secondary: 'Source Sans 3', sans-serif;
+
+    --alto-header: 90px;
 }
 
 html {

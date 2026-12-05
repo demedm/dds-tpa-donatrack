@@ -277,6 +277,18 @@
 
         })();
 */
+<<<<<<< Updated upstream
+=======
+
+    <script>
+        (() => {
+            const header = document.querySelector('.header');
+            const medir = () => document.documentElement.style
+                    .setProperty('--alto-header', header.offsetHeight + 'px');
+            medir();
+            new ResizeObserver(medir).observe(header);
+        })();
+>>>>>>> Stashed changes
     </script>
 </body>
 
