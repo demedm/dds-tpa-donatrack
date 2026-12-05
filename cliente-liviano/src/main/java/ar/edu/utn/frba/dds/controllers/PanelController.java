@@ -43,7 +43,7 @@ public class PanelController {
       int enTraslado = 0;
       int entregadas = 0;
       int vencenEstaSemana = 0;
-      List<Object[]> porVencer = new ArrayList<>();   // {fecha, donacion, segmentada}
+      List<Object[]> pendientesDeAsignar = new ArrayList<>();   // {fecha (puede ser null), donacion, segmentada}
 
       for (DonacionDto donacion : todas) {
         for (SegmentadaDTO s : donacion.getSegmentadas()) {
@@ -53,8 +53,8 @@ public class PanelController {
               LocalDate vence = fecha(s.getVencimiento());
               if (vence != null && !vence.isAfter(limite)) {
                 vencenEstaSemana++;
-                porVencer.add(new Object[]{vence, donacion, s});
               }
+              pendientesDeAsignar.add(new Object[]{vence, donacion, s});
             }
             case "En traslado" -> enTraslado++;
             case "Entregada" -> entregadas++;
@@ -68,19 +68,28 @@ public class PanelController {
       modelo.put("enTraslado", enTraslado);
       modelo.put("entregadas", entregadas);
 
-      porVencer.sort(Comparator.comparing(o -> (LocalDate) o[0]));
-      for (Object[] o : porVencer.stream().limit(MAX_DONACIONES_EN_AVISOS).toList()) {
+      // primero las que antes vencen; las que no tienen fecha van al final
+      pendientesDeAsignar.sort(Comparator.comparing(o -> (LocalDate) o[0],
+          Comparator.nullsLast(Comparator.naturalOrder())));
+      for (Object[] o : pendientesDeAsignar.stream().limit(MAX_DONACIONES_EN_AVISOS).toList()) {
         LocalDate vence = (LocalDate) o[0];
         DonacionDto donacion = (DonacionDto) o[1];
         SegmentadaDTO s = (SegmentadaDTO) o[2];
-        long dias = ChronoUnit.DAYS.between(hoy, vence);
-        String cuando = dias < 0 ? "vencida" : dias == 0 ? "vence hoy" : dias == 1 ? "vence mañana"
-            : "vence en " + dias + " días";
-        pendientes.add(aviso(
-            "Donación #" + donacion.getId() + " · " + Formato.texto(s.getSubcategoria()) + " · " + cuando,
-            dias <= 1 ? "Urgente" : "Pronto",
-            dias <= 1 ? "urgente" : "pronto",
-            "/admin/donaciones?abierta=" + s.getId()));
+        String detalle = "Donación #" + donacion.getId() + " · " + Formato.texto(s.getSubcategoria());
+        String url = "/admin/donaciones?abierta=" + s.getId();
+
+        if (vence == null) {
+          pendientes.add(aviso(detalle + " · sin fecha de vencimiento", "Por asignar", "info", url));
+        } else if (vence.isAfter(limite)) {
+          pendientes.add(aviso(detalle + " · vence el " + Formato.fecha(vence.toString()),
+              "Por asignar", "info", url));
+        } else {
+          long dias = ChronoUnit.DAYS.between(hoy, vence);
+          String cuando = dias < 0 ? "vencida" : dias == 0 ? "vence hoy" : dias == 1 ? "vence mañana"
+              : "vence en " + dias + " días";
+          pendientes.add(aviso(detalle + " · " + cuando,
+              dias <= 1 ? "Urgente" : "Pronto", dias <= 1 ? "urgente" : "pronto", url));
+        }
       }
     } catch (Exception e) {
       modelo.put("errorDonaciones", "No se pudieron cargar las donaciones.");
