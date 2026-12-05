@@ -65,5 +65,44 @@ public class Formato {
             default -> "badge-sin-estado";
         };
     }
+
+    public static String estadoNecesidad(String estado){
+        if(estado == null || estado.isBlank()) return "—";
+
+        return switch (estado.toLowerCase()){
+            case "en_preparacion" -> "En preparación";
+            default -> texto(estado);
+        };
+
+    }
+
+    public static String estadoEntrega(String estado) {
+        if (estado == null || estado.isBlank()) return "—";
+
+        return switch (estado) {
+            case "PENDIENTE" -> "Pendiente";
+            case "EN_TRASLADO" -> "En traslado";
+            case "ENTREGADA" -> "Entregada";
+            case "NO_RECIBIDA" -> "No recibida";
+            case "FALLIDA" -> "Fallida";
+            default -> texto(estado);
+        };
+    }
+
+    // clase css del color (están en beneficiarios.css)
+    public static String badgeEntrega(String estado) {
+        if (estado == null) return "badge-pending";
+
+        return switch (estado) {
+            case "ENTREGADA" -> "badge-done";
+            case "EN_TRASLADO" -> "badge-info";
+            default -> "badge-pending";
+        };
+    }
+
+    // "KILOGRAMOS" -> "kilogramos"
+    public static String unidad(String unidad) {
+        return texto(unidad).toLowerCase();
+    }
 }
 

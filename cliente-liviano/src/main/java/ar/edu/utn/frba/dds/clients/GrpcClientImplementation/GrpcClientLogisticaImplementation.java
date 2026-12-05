@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.clients.GrpcClientImplementation;
 
 import ar.edu.utn.frba.dds.clients.GrpcClientImplementation.GrpcClient.LogisticaClient;
 import ar.edu.utn.frba.dds.dto.DepositoRequest;
+import ar.edu.utn.frba.dds.vistas.Formato;
 import ar.edu.utn.frba.dds.grpc.ActualizarUbicacionRequest;
 import ar.edu.utn.frba.dds.grpc.DepositoResponse;
 import ar.edu.utn.frba.dds.grpc.EntregaEnCursoDto;
@@ -65,6 +66,8 @@ public class GrpcClientLogisticaImplementation extends LogisticaClient {
             item.put("donacionId", dto.getDonacionId());
             item.put("direccion", dto.getDireccion());
             item.put("estado", dto.getEstado());
+            item.put("estadoTxt", Formato.estadoEntrega(dto.getEstado()));
+            item.put("claseEstado", Formato.badgeEntrega(dto.getEstado()));
             item.put("latitudCamion", dto.getLatitudCamion());
             item.put("longitudCamion", dto.getLongitudCamion());
             return item;
