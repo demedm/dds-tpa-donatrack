@@ -18,6 +18,9 @@
         {{#if error}}
             <p class="aviso aviso-error" role="alert">{{error}}</p>
         {{/if}}
+        {{#if exito}}
+            <p class="aviso aviso-ok" role="status">{{exito}}</p>
+        {{/if}}
 
         <!-- Barra de búsqueda, filtro y acciones -->
         <div class="admin-barra barra-donaciones">
@@ -48,7 +51,14 @@
             </form>
 
             {{#if verDonantes}}
-                <a href="/admin/panel" class="boton-secundario boton-registrar">Importar donantes (CSV)</a>
+                <details class="confirmar importar-csv">
+                    <summary class="boton-secundario">Importar donantes (CSV)</summary>
+                    <form action="/admin/donantes/importar" method="POST" enctype="multipart/form-data" class="confirmar-form">
+                        <label for="archivo">Archivo CSV de donantes:</label>
+                        <input type="file" id="archivo" name="archivo" accept=".csv" required>
+                        <button type="submit" class="boton-confirmar">Subir e importar</button>
+                    </form>
+                </details>
             {{/if}}
         </div>
 

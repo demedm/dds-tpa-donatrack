@@ -41,6 +41,15 @@ public class UsuariosController {
     String q = parametro(ctx, "q");
     String filtro = parametro(ctx, "filtro");
 
+    String importacion = ctx.queryParam("importacion");
+    if ("ok".equals(importacion)) {
+      modelo.put("exito", "Donantes importados correctamente.");
+    } else if ("error-archivo".equals(importacion)) {
+      modelo.put("error", "No se recibió ningún archivo.");
+    } else if ("error".equals(importacion)) {
+      modelo.put("error", "No se pudo importar el archivo. Revisá que sea un CSV válido.");
+    }
+
     modelo.put("verDonantes", !verEntidades);
     modelo.put("verEntidades", verEntidades);
     modelo.put("q", q);
