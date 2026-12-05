@@ -112,11 +112,27 @@ public class GrpcClientGestionDonacionesImplementation extends DonacionClient {
 
   //pantalla 13
   public List<DonanteDTO> listarDonantes(){
+    return listarDonantes(ListarDonantesRequest.newBuilder().build());
+  }
+
+  // busca por nombre o mail y devuelve como máximo "limite" donantes (para el buscador)
+  public List<DonanteDTO> buscarDonantes(String texto, int limite){
+    return listarDonantes(ListarDonantesRequest.newBuilder()
+        .setBusqueda(texto == null ? "" : texto)
+        .setLimite(limite)
+        .build());
+  }
+
+  public DonanteDTO donantePorId(long id){
+    return listarDonantes(ListarDonantesRequest.newBuilder().setId(id).build())
+        .stream().findFirst().orElse(null);
+  }
+
+  private List<DonanteDTO> listarDonantes(ListarDonantesRequest pedido){
     ListaDonantesResponse respuesta;
 
     try{
-      respuesta = stub.listarDonantes(ListarDonantesRequest.newBuilder()
-          .build());
+      respuesta = stub.listarDonantes(pedido);
     }catch (Exception e){
       throw new RuntimeException("sin conexion gRPC con Donaciones (9090)",e);
     }

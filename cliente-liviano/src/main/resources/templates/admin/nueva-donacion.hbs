@@ -20,16 +20,15 @@
 
 
                 <!--- Datos de la donacion -->
-                <div class="campo">
-                    <label for="donanteId">Donante *</label>
-                    <select name="donanteId" id="donanteId" required>
-                        <option value="" disabled {{#unless donanteElegido}}selected{{/unless}}>Elige el donante</option>
-                        {{#each donantes}}
-                            <option value="{{id}}" {{#if seleccionado}}selected{{/if}}>{{nombreIdentificador}}</option>
-                        {{else}}
-                            <option value="" disabled>No hay donantes cargados</option>
-                        {{/each}}
-                    </select>
+                <div class="campo campo-donante">
+                    <label for="buscarDonante">Donante *</label>
+                    <input type="search" id="buscarDonante" value="{{donanteNombre}}" autocomplete="off"
+                           placeholder="Escribí el nombre o el mail del donante" aria-controls="resultadosDonante">
+                    <input type="hidden" name="donanteId" id="donanteId" value="{{donanteId}}">
+                    <ul class="resultados-donante" id="resultadosDonante" role="listbox" hidden></ul>
+                    <p class="ayuda-campo" id="ayudaDonante">
+                        {{#if donanteId}}Donante elegido. Si querés cambiarlo, escribí otro nombre.{{else}}Escribí al menos 2 letras y elegí al donante de la lista.{{/if}}
+                    </p>
                 </div>
 
                 <div class="campo">
@@ -217,6 +216,94 @@
 </script>
 
 
+    <script>
+        // ----- Buscador de donantes: trae hasta 10 coincidencias, no toda la lista -----
+        (() => {
+            const campo = document.getElementById('buscarDonante');
+            const oculto = document.getElementById('donanteId');
+            const lista = document.getElementById('resultadosDonante');
+            const ayuda = document.getElementById('ayudaDonante');
+            const form = document.getElementById('formDetalle');
+            let espera;
+            let pedido = 0;
+
+            function cerrar() {
+                lista.hidden = true;
+                lista.innerHTML = '';
+            }
+
+            function elegir(donante) {
+                oculto.value = donante.id;
+                campo.value = donante.nombre;
+                ayuda.textContent = 'Donante elegido. Si querés cambiarlo, escribí otro nombre.';
+                cerrar();
+            }
+
+            function mostrar(donantes) {
+                lista.innerHTML = '';
+                if (donantes.length === 0) {
+                    const vacio = document.createElement('li');
+                    vacio.className = 'sin-resultados';
+                    vacio.textContent = 'Ningún donante coincide con la búsqueda.';
+                    lista.appendChild(vacio);
+                }
+                donantes.forEach(d => {
+                    const item = document.createElement('li');
+                    const boton = document.createElement('button');
+                    boton.type = 'button';
+                    boton.textContent = d.nombre;
+                    if (d.mail) {
+                        const mail = document.createElement('small');
+                        mail.textContent = d.mail;
+                        boton.appendChild(mail);
+                    }
+                    boton.addEventListener('click', () => elegir(d));
+                    item.appendChild(boton);
+                    lista.appendChild(item);
+                });
+                lista.hidden = false;
+            }
+
+            campo.addEventListener('input', () => {
+                oculto.value = '';                       // si cambia el texto, hay que volver a elegir
+                clearTimeout(espera);
+                const texto = campo.value.trim();
+                if (texto.length < 2) {
+                    ayuda.textContent = 'Escribí al menos 2 letras y elegí al donante de la lista.';
+                    cerrar();
+                    return;
+                }
+                ayuda.textContent = 'Elegí al donante de la lista.';
+                espera = setTimeout(async () => {
+                    const numero = ++pedido;
+                    try {
+                        const r = await fetch('/admin/donantes/buscar?q=' + encodeURIComponent(texto));
+                        if (!r.ok) throw new Error();
+                        const datos = await r.json();
+                        if (numero === pedido) mostrar(datos);   // ignora respuestas viejas
+                    } catch (e) {
+                        ayuda.textContent = 'No se pudo buscar donantes. Probá de nuevo.';
+                    }
+                }, 250);
+            });
+
+            document.addEventListener('click', e => {
+                if (!e.target.closest('.campo-donante')) cerrar();
+            });
+            campo.addEventListener('keydown', e => {
+                if (e.key === 'Escape') cerrar();
+                if (e.key === 'Enter') e.preventDefault();   // Enter no envía el formulario
+            });
+
+            form.addEventListener('submit', e => {
+                if (!oculto.value) {
+                    e.preventDefault();
+                    ayuda.textContent = 'Elegí un donante de la lista antes de registrar.';
+                    campo.focus();
+                }
+            });
+        })();
+    </script>
 {{/partial}}
 
 {{>templates/layout}}

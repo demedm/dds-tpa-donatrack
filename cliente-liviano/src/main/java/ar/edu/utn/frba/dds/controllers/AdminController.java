@@ -488,32 +488,44 @@ public class AdminController {
     Map<String, Object> modelo = new HashMap<>();
     modelo.put("error", ctx.queryParam("error"));
 
-    // ?donanteId=ID (desde la ficha de un donante en Usuarios) deja ese donante ya elegido
+    // ?donanteId=ID (desde la ficha de un donante en Usuarios) deja ese donante ya elegido.
+    // Los demás se buscan escribiendo, así la página no carga a todos los donantes.
     String elegido = ctx.queryParam("donanteId");
-
-    try {
-      List<Map<String, Object>> opciones = new ArrayList<>();
-      boolean hayElegido = false;
-
-      for (var donante : gestionDonaciones.listarDonantes()) {
-        boolean esElegido = String.valueOf(donante.getId()).equals(elegido);
-        hayElegido = hayElegido || esElegido;
-
-        Map<String, Object> opcion = new HashMap<>();
-        opcion.put("id", donante.getId());
-        opcion.put("nombreIdentificador", donante.getNombreIdentificador());
-        opcion.put("seleccionado", esElegido);
-        opciones.add(opcion);
+    if (elegido != null && elegido.matches("[0-9]+")) {
+      try {
+        var donante = gestionDonaciones.donantePorId(Long.parseLong(elegido));
+        if (donante != null) {
+          modelo.put("donanteId", donante.getId());
+          modelo.put("donanteNombre", donante.getNombreIdentificador());
+        }
+      } catch (Exception e) {
+        modelo.put("error", "No se pudo cargar el donante elegido.");
       }
-
-      modelo.put("donantes", opciones);
-      modelo.put("donanteElegido", hayElegido);
-    } catch (Exception e) {
-      modelo.put("error", "No se pudieron cargar los donantes: " + e.getMessage());
     }
 
     ctx.render("admin/nueva-donacion.hbs", modelo);
+  }
 
+  // Buscador de donantes del formulario "Registrar donación": hasta 10 coincidencias por nombre o mail
+  public void buscarDonantes(Context ctx) {
+    String texto = ctx.queryParam("q") == null ? "" : ctx.queryParam("q").trim();
+    if (texto.length() < 2) {
+      ctx.json(List.of());
+      return;
+    }
+    try {
+      List<Map<String, Object>> resultados = new ArrayList<>();
+      for (var donante : gestionDonaciones.buscarDonantes(texto, 10)) {
+        Map<String, Object> d = new HashMap<>();
+        d.put("id", donante.getId());
+        d.put("nombre", donante.getNombreIdentificador());
+        d.put("mail", donante.getMail());
+        resultados.add(d);
+      }
+      ctx.json(resultados);
+    } catch (Exception e) {
+      ctx.status(502).json(Map.of("error", "No se pudo buscar donantes"));
+    }
   }
 
   public void registrarDonacion(Context ctx) {
