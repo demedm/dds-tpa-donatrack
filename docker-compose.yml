@@ -58,7 +58,7 @@ services:
     # este compose se conecta por la red interna, así que este bloque "ports" es solo para pruebas
     # locales y se puede borrar.
     ports:
-      - "127.0.0.1:9002:9002"
+      - "${LOGISTICA_BIND:-127.0.0.1}:9002:9002"
     # para llegar a un planificador externo que corra en la máquina anfitriona (opcional)
     extra_hosts:
       - "host.docker.internal:host-gateway"
