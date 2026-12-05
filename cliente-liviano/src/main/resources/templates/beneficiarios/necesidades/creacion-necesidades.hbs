@@ -8,6 +8,9 @@
             <div>
                 <a class="link-volver" href="/necesidades">← Volver a mis necesidades</a>
                 <h1 class="panel-titulo">Publicar nueva necesidad</h1>
+                <p class="panel-subtitulo">
+                    Asignale un nombre identificativo <strong>→</strong> Elegí si se repite <strong>→</strong> Filtrá por categoría y agregá los ítems con su cantidad <strong>→</strong> Creá la necesidad.
+                </p>
             </div>
         </div>
     </section>
@@ -66,9 +69,9 @@
                                 </div>
                                 <div class="campo-grupo campo-cantidad">
                                     <label>Cantidad:</label>
-                                    <input type="number" name="cantidadRequerida" min="0" step="1" placeholder="Ej: 10">
+                                    <input type="number" id="cantidadRequerida" name="cantidadRequerida" min="1" step="1" placeholder="Ej: 10">
                                 </div>
-                                <button type="submit" formaction="/necesidades/nueva/agregar-item" formnovalidate class="btn-secundario">
+                                <button type="submit" formaction="/necesidades/nueva/agregar-item" onclick="return validarCantidad()" class="btn-secundario">
                                     + Agregar petición
                                 </button>
                             </div>
@@ -101,6 +104,20 @@
             </div>
         </div>
     </section>
+
+<script>
+    function validarCantidad() {
+        const input = document.getElementById('cantidadRequerida');
+        const valor = Number(input.value);
+        if (!input.value || isNaN(valor) || valor <= 0) {
+            input.setCustomValidity('Ingresá una cantidad mayor a 0.');
+            input.reportValidity();
+            return false;
+        }
+        input.setCustomValidity('');
+        return true;
+    }
+</script>
 {{/partial}}
 
 {{>templates/layout}}

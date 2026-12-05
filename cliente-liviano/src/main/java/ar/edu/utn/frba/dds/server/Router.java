@@ -11,6 +11,8 @@ import ar.edu.utn.frba.dds.controllers.NecesidadController;
 import ar.edu.utn.frba.dds.controllers.RolMiddleware;
 import ar.edu.utn.frba.dds.controllers.SessionController;
 import ar.edu.utn.frba.dds.controllers.TelemetriaController;
+import ar.edu.utn.frba.dds.controllers.PanelController;
+import ar.edu.utn.frba.dds.controllers.UsuariosController;
 import ar.edu.utn.frba.dds.dto.UsuarioLogueado;
 import ar.edu.utn.frba.dds.repositorios.JwtRepositorio;
 import ar.edu.utn.frba.dds.session.Rol;
@@ -27,6 +29,8 @@ public class Router {
     var donacionController = new DonacionController();
     var logisticaController = new LogisticaController();
     var adminController = new AdminController();
+    var usuariosController = new UsuariosController();
+    var panelController = new PanelController();
     var donanteController = new DonanteController();
     var telemetriaController = new TelemetriaController();
     var beneficiarioController = new BeneficiarioController();
@@ -78,6 +82,8 @@ public class Router {
     app.post("/necesidades/{id}/adjuntos", necesidadController::subirAdjunto);
     app.post("/necesidades/nueva/agregar-item", necesidadController::agregarItemBorrador);
     app.post("/necesidades/nueva/quitar-item/{index}", necesidadController::quitarItemBorrador);
+    app.before("/donaciones-asignadas", new RolMiddleware(Rol.BENEFICIARIO)::validarPermisos);
+    app.get("/donaciones-asignadas", beneficiarioController::donacionesAsignadas);
 
 
     // las rutas comentadas son para poder ver las vistas sin loggear
@@ -90,7 +96,7 @@ public class Router {
     app.before("/admin/*", session::validarAutenticacion);
     app.before("/admin/*", new RolMiddleware(Rol.ADMIN)::validarPermisos);
 
-    app.get("/admin/panel", adminController::administracion);
+    app.get("/admin/panel", panelController::mostrar);
 
     app.before("/ubicaciones/stream", ctx -> {
       String token = ctx.cookie("session");
@@ -124,7 +130,9 @@ public class Router {
     app.post("/admin/logistica/planificar", logisticaController::iniciarPlanificacion);
 
     app.get("/admin/donaciones/nueva", adminController::mostrarNuevaDonacion);
+    app.get("/admin/donantes/buscar", adminController::buscarDonantes);
     app.get("/admin/donaciones", adminController::mostrarDonaciones);
+    app.get("/admin/usuarios", usuariosController::mostrar);
 
     app.post("/admin/donaciones/{id}/asignacion", adminController::asignarDonacion);
     app.post("/admin/donaciones/vencidas",adminController::marcarVencidas);

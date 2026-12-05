@@ -10,7 +10,8 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
 public class Client {
-  private final String base_URL = "http://localhost:9002/";
+  private final String base_URL =
+      System.getenv().getOrDefault("LOGISTICA_HTTP_URL", "http://localhost:9002") + "/";
   private final HttpClient client;
   private final ObjectMapper objectMapper;
 

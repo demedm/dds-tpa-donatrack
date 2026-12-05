@@ -25,6 +25,7 @@ import ar.edu.utn.frba.dds.model.Bienes.Subcategoria;
 import ar.edu.utn.frba.dds.model.Bienes.UnidadMedida;
 import ar.edu.utn.frba.dds.model.Donaciones.Donacion;
 import ar.edu.utn.frba.dds.model.donantes.Persona;
+import ar.edu.utn.frba.dds.model.donantes.PersonaJuridica;
 import ar.edu.utn.frba.dds.model.entidad.EntidadBeneficiaria;
 import ar.edu.utn.frba.dds.model.necesidad.Peticion;
 import ar.edu.utn.frba.dds.model.notificaciones.EventoNotificacionService;
@@ -137,7 +138,12 @@ public class GrpcServiceGestionDonacionesImplementation
             ListaEntidadesResponse.Builder respuesta = ListaEntidadesResponse.newBuilder().setExito(true);
 
             for (EntidadBeneficiaria entidad : entidadRepo.obtenerEntidades()){
-                respuesta.addEntidades(toProto(EntidadDTO.desde(entidad)));
+                respuesta.addEntidades(toProto(EntidadDTO.desde(entidad)).toBuilder()
+                    .setDonacionesTrimestre((int) new AlgoritmoSubatendidos().cantidadDonaciones(entidad))
+                    .setNecesidadesAbiertas((int) entidad.getNecesidades().stream()
+                        .filter(n -> !"vencida".equalsIgnoreCase(n.getEstado()) && !n.estaCubierta())
+                        .count())
+                    .build());
             }
 
             responseObserver.onNext(respuesta.build());
@@ -234,11 +240,30 @@ public class GrpcServiceGestionDonacionesImplementation
         try{
             ListaDonantesResponse.Builder respuesta = ListaDonantesResponse.newBuilder().setExito(true);
 
-            for (Persona donante : DonanteRepository.Instance.getRegistroDonantes()){
-                respuesta.addDonantes(DonanteProto.newBuilder()
+            List<Persona> donantes;
+            if (request.getId() > 0) {
+                Persona uno = DonanteRepository.Instance.buscarPorId(request.getId());
+                donantes = uno == null ? List.of() : List.of(uno);
+            } else if (!request.getBusqueda().isBlank() || request.getLimite() > 0) {
+                donantes = DonanteRepository.Instance.buscar(request.getBusqueda(), request.getLimite());
+            } else {
+                donantes = DonanteRepository.Instance.getRegistroDonantes();
+            }
+
+            for (Persona donante : donantes){
+                DonanteProto.Builder proto = DonanteProto.newBuilder()
                     .setId(donante.getId())
                     .setNombreIdentificador(texto(donante.getNombreIdentificador()))
-                    .build());
+                    .setTipoPersona(donante instanceof PersonaJuridica ? "JURIDICA" : "FISICA")
+                    .setMail(donante.getMail() == null ? "" : texto(donante.getMail().getDireccionMail()))
+                    .setTelefono(donante.getTelefono() == null ? "" : texto(donante.getTelefono().getMedioContacto()))
+                    .setMedioPreferido(donante.getMedioPreferido() == null ? "" : donante.getMedioPreferido().name())
+                    .setUltimaActividad(donante.getUltimaActividad() == null ? "" : donante.getUltimaActividad().toString());
+
+                if (donante instanceof PersonaJuridica juridica) {
+                    proto.setRubro(texto(juridica.getRubro()));
+                }
+                respuesta.addDonantes(proto.build());
             }
 
             responseObserver.onNext(respuesta.build());

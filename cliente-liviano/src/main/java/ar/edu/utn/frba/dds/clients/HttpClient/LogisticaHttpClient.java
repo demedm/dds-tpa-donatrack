@@ -16,7 +16,8 @@ import java.util.List;
 
 public class LogisticaHttpClient {
   private final java.net.http.HttpClient client;
-  private final String baseUrl = "http://localhost:9002"; // El puerto de  donaciones-mserv
+  private final String baseUrl =
+      System.getenv().getOrDefault("LOGISTICA_HTTP_URL", "http://localhost:9002"); // El puerto de  donaciones-mserv
   private final ObjectMapper objectMapper;
 
   public LogisticaHttpClient() {
@@ -47,13 +48,14 @@ public class LogisticaHttpClient {
     }
   }
 
-  public HttpResponse<String> registrarCamion(CamionRequest camion) {
+  public HttpResponse<String> registrarCamion(CamionRequest camion, String token) {
     try {
       String body = objectMapper.writeValueAsString(camion);
 
       HttpRequest request = HttpRequest.newBuilder()
           .uri(URI.create(baseUrl + "/camiones"))
           .header("Content-Type", "application/json")
+          .header("Authorization", "Bearer " + token)
           .POST(HttpRequest.BodyPublishers.ofString(body))
           .build();
 
@@ -69,7 +71,7 @@ public class LogisticaHttpClient {
     try {
       List<EntregaEnCursoDto> entregas = new ArrayList<>();
       HttpRequest request = HttpRequest.newBuilder()
-          .uri(URI.create("http://localhost:9002/api/usuarios/" + idUsuario + "/entregas"))
+          .uri(URI.create(baseUrl + "/api/usuarios/" + idUsuario + "/entregas"))
           .header("Accept", "application/json")
           .GET()
           .build();

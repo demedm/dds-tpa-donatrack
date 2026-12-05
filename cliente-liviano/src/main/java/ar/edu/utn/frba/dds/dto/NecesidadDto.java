@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.dto;
 
+import ar.edu.utn.frba.dds.vistas.Formato;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -45,5 +46,9 @@ public class NecesidadDto {
 
     public boolean isEstaVencida() {
         return this.vencida;
+    }
+
+    public String getEstadoFormateado() {
+        return Formato.estadoNecesidad(this.estado);
     }
 }

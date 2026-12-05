@@ -21,8 +21,7 @@
     --color-background: #fffefe;
 
     --color-border: #d1d5db;
-    --shadow: 0 2px 8px rgba(58, 58, 58);
-
+    --shadow: 0 4px 14px rgba(37, 43, 66, 0.08);
     --transition: all 0.3s ease;
 
     --font-tittles: 'Special Gothic Expanded One', sans-serif;

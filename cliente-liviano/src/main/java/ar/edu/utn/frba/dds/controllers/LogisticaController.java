@@ -181,7 +181,7 @@ public class LogisticaController {
       request.setEstado(estado);
 
       HttpResponse<String> response = new LogisticaHttpClient()
-          .registrarCamion(request);
+          .registrarCamion(request, ctx.cookie("session"));
 
       if (response.statusCode() == 201) {
         ctx.redirect("/admin/logistica?registro-camion=exitoso");

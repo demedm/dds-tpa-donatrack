@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.repositories.autenticacion;
 
 import ar.edu.utn.frba.dds.model.usuarios.Usuario;
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
@@ -40,5 +41,17 @@ public class JwtRepositorio {
         .expiration(Date.from(expiracionToken))
         .signWith(secretKey)
         .compact();
+  }
+
+  public Claims validar(String token) {
+    return Jwts.parser()
+        .verifyWith(secretKey)
+        .build()
+        .parseSignedClaims(token)
+        .getPayload();
+  }
+
+  public String obtenerRol(String token) {
+    return validar(token).get("rol", String.class);
   }
 }

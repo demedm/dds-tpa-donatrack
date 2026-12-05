@@ -191,20 +191,7 @@
                     </div>
 
                 {{else}}
-
                     <a href="/login" class="link-sesion">Iniciar sesión</a>
-
-                {{/if}}
-
-
-                {{#if puedeDonar}}
-                    <a class="boton-donar link-donar" href="/donaciones">
-                        DONAR
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <line x1="5" y1="12" x2="19" y2="12"></line>
-                            <polyline points="12 5 19 12 12 19"></polyline>
-                        </svg>
-                    </a>
                 {{/if}}
             </div>
         </nav>
@@ -278,6 +265,22 @@
 
         <p class="footer-copyright">Copyright 2026. Todos los derechos reservados.</p>
     </footer>
+
+    <script>
+    /*
+        //ocultar header al bajar y lo muestra al subir
+        (() => {
+            let ultimoScroll = window.scrollY;
+            const header = document.querySelector('.header');
+            window.addEventListener('scroll', () => {
+                const actual = window.scrollY;
+                header.classList.toggle('header-oculto', actual > ultimoScroll && actual > 80);
+                ultimoScroll = actual;
+            }, { passive: true});
+
+        })();
+*/
+    </script>
 </body>
 
 <script src="/assets/js/drop-perfil.js"></script>

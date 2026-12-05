@@ -40,6 +40,7 @@ message EntidadProto {
   string direccion = 4;
   repeated string mails = 5;
   string telefono = 6;
+  int32 necesidades_abiertas = 10;   // necesidades que todavía no se cubrieron
 }
 
 message ListaEntidades {
@@ -71,11 +72,21 @@ message ResultadoOperacion {
 }
 
 //pantalla 13
-message ListarDonantesRequest{}
+message ListarDonantesRequest{
+  string busqueda = 1;   // texto a buscar en el nombre o el mail (vacío = sin filtrar)
+  int32 limite = 2;      // máximo de resultados (0 = sin límite)
+  int64 id = 3;          // si es mayor a 0, devuelve solo ese donante
+}
 
 message DonanteProto{
   int64 id = 1;
   string nombre_identificador = 2;
+  string tipo_persona = 3;       // FISICA o JURIDICA
+  string mail = 4;
+  string telefono = 5;
+  string medio_preferido = 6;    // MAIL o TELEFONO
+  string ultima_actividad = 7;   // fecha ISO; "" si todavía no hay
+  string rubro = 8;              // solo personas jurídicas
 }
 
 message ListaDonantesResponse {

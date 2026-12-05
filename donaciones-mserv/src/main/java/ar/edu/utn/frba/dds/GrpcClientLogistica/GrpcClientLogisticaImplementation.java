@@ -24,7 +24,9 @@ public class GrpcClientLogisticaImplementation {
 
     public GrpcClientLogisticaImplementation() {
         this.channel = ManagedChannelBuilder
-                .forAddress("localhost", 9091)
+                .forAddress(
+                System.getenv().getOrDefault("LOGISTICA_GRPC_HOST", "localhost"),
+                Integer.parseInt(System.getenv().getOrDefault("LOGISTICA_GRPC_PORT", "9091")))
                 .usePlaintext()
                 .build();
 

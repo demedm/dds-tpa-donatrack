@@ -85,6 +85,13 @@
     transition: var(--transition);
 }
 
+.barra-acciones {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
 .lupa:hover {
     color: var(--color-accent);
 }

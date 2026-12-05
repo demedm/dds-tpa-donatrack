@@ -1,7 +1,14 @@
 services:
+  # Solo el cliente liviano (puerto 9000) se publica al exterior. La base, donaciones,
+  # logística y el cron quedan en la red privada de Docker: se ven entre sí por el
+  # nombre del servicio (db, donaciones, logistica, cliente) y desde afuera no se llega.
+
   db:
     image: mariadb:11
-    network_mode: host
+    # Publicada solo hacia esta máquina (127.0.0.1), no hacia la red: sirve para correr donaciones
+    # y logística desde IntelliJ contra esta base. Entre contenedores se usa el nombre "db".
+    ports:
+      - "127.0.0.1:3306:3306"
     environment:
       MARIADB_ROOT_PASSWORD: ${DB_PASSWORD}
     volumes:
@@ -16,19 +23,26 @@ services:
     build:
       context: .
       dockerfile: donaciones-mserv/Dockerfile
-    network_mode: host
     environment:
       DB_USER: ${DB_USER:-root}
       DB_PASSWORD: ${DB_PASSWORD}
+      DB_HOST: db
       JWT_SECRET: ${JWT_SECRET}
+      SERVICE_API_KEY: ${SERVICE_API_KEY}
       MATCHMAKING_JOB_TOKEN: ${MATCHMAKING_JOB_TOKEN}
+      LOGISTICA_GRPC_HOST: logistica
+      LOGISTICA_HTTP_URL: http://logistica:9002
       MAIL_HOST: ${MAIL_HOST}
       MAIL_PORT: ${MAIL_PORT}
       MAIL_USERNAME: ${MAIL_USERNAME}
       MAIL_PASSWORD: ${MAIL_PASSWORD}
       MAIL_FROM: ${MAIL_FROM}
+    # al arrancar, donaciones registra al administrador también en logística (gRPC, puerto 9091):
+    # si logística todavía no escucha, el administrador no se crea. Por eso espera a que esté lista.
     depends_on:
       db:
+        condition: service_healthy
+      logistica:
         condition: service_healthy
     restart: on-failure
 
@@ -36,11 +50,31 @@ services:
     build:
       context: .
       dockerfile: logistica-mserv/Dockerfile
-    network_mode: host
+    # Se publica solo hacia esta misma máquina (127.0.0.1), no hacia la red: es para que el
+    # planificador de rutas, que corre fuera de Docker, pueda llamar al callback.
+    # Si el planificador no se usa, se puede borrar este bloque "ports".
+    ports:
+      - "127.0.0.1:9002:9002"
+    # para llegar al planificador que corre en la máquina anfitriona (Linux lo necesita)
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
       DB_USER: ${DB_USER:-root}
       DB_PASSWORD: ${DB_PASSWORD}
+      DB_HOST: db
       JWT_SECRET: ${JWT_SECRET}
+      SERVICE_API_KEY: ${SERVICE_API_KEY}
+      DONACIONES_GRPC_HOST: donaciones
+      DONACIONES_HTTP_URL: http://donaciones:9001
+      DONACIONES_URL: http://donaciones:9001/
+      CLIENTE_URL: http://cliente:9000
+      PLANNER_URL: ${PLANNER_URL:-http://host.docker.internal:9100}
+      CALLBACK_URL: ${CALLBACK_URL:-http://localhost:9002/callback/planificaciones}
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/9091' || exit 1"]
+      interval: 5s
+      retries: 30
+      start_period: 15s
     depends_on:
       db:
         condition: service_healthy
@@ -50,9 +84,15 @@ services:
     build:
       context: .
       dockerfile: cliente-liviano/Dockerfile
-    network_mode: host
+    ports:
+      - "9000:9000"
     environment:
       JWT_SECRET: ${JWT_SECRET}
+      SERVICE_API_KEY: ${SERVICE_API_KEY}
+      DONACIONES_GRPC_HOST: donaciones
+      DONACIONES_HTTP_URL: http://donaciones:9001
+      LOGISTICA_GRPC_HOST: logistica
+      LOGISTICA_HTTP_URL: http://logistica:9002
       CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME}
       CLOUDINARY_UPLOAD_PRESET: ${CLOUDINARY_UPLOAD_PRESET}
     depends_on:
@@ -64,10 +104,19 @@ services:
     build:
       context: .
       dockerfile: cron/Dockerfile
-    network_mode: host
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
       DB_USER: ${DB_USER:-root}
       DB_PASSWORD: ${DB_PASSWORD}
+      DB_HOST: db
+      SERVICE_API_KEY: ${SERVICE_API_KEY}
+      DONACIONES_GRPC_HOST: donaciones
+      DONACIONES_URL: http://donaciones:9001/
+      LOGISTICA_GRPC_HOST: logistica
+      CLIENTE_URL: http://cliente:9000
+      PLANNER_URL: ${PLANNER_URL:-http://host.docker.internal:9100}
+      CALLBACK_URL: ${CALLBACK_URL:-http://localhost:9002/callback/planificaciones}
       MAIL_HOST: ${MAIL_HOST}
       MAIL_PORT: ${MAIL_PORT}
       MAIL_USERNAME: ${MAIL_USERNAME}

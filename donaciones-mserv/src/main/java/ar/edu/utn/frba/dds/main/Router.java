@@ -6,6 +6,7 @@ import ar.edu.utn.frba.dds.controllers.HomeController;
 import ar.edu.utn.frba.dds.controllers.NecesidadController;
 import ar.edu.utn.frba.dds.controllers.autenticacion.AuthController;
 import ar.edu.utn.frba.dds.repositories.DonanteRepository;
+import ar.edu.utn.frba.dds.repositories.autenticacion.JwtRepositorio;
 import ar.edu.utn.frba.dds.tareas.NotificarInactivos;
 import io.github.flbulgarelli.jpa.extras.simple.WithSimplePersistenceUnit;
 import io.javalin.Javalin;
@@ -14,6 +15,7 @@ import java.io.IOException;
 
 public class Router {
   public void configure(Javalin app) throws IOException, InterruptedException {
+    app.before(FiltroAutenticacion::exigir);
       WithSimplePersistenceUnit persistencia = new WithSimplePersistenceUnit() {};
       app.after("/necesidades", ctx -> persistencia.entityManager().clear());
       app.after("/necesidades/*", ctx -> persistencia.entityManager().clear());
@@ -26,13 +28,34 @@ public class Router {
 
     app.post("/auth/login", authController::login);
     app.post("/auth/registro", authController::registro);
+
+    app.before("/donantes/importar", ctx -> {
+      String authHeader = ctx.header("Authorization");
+      if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+        throw new io.javalin.http.UnauthorizedResponse("Falta el token de autenticación");
+      }
+
+      String token = authHeader.substring(7);
+      try {
+        String rol = JwtRepositorio.Instance.obtenerRol(token);
+        if (!"ADMIN".equals(rol)) {
+          throw new io.javalin.http.ForbiddenResponse("Solo un administrador puede importar donantes");
+        }
+      } catch (io.javalin.http.HttpResponseException e) {
+        throw e;
+      } catch (Exception e) {
+        throw new io.javalin.http.UnauthorizedResponse("Token inválido o expirado");
+      }
+    });
+
     app.post("/donantes/importar", donanteController::importarDonantesDesdeCsv);
     // app.put("/donaciones/{id}/estado", estadoEntregaController::cambiarEstado);
     //Vistas
 
-    app.get("/home", homeController::index);
-
-    app.get("/", ctx -> ctx.redirect("/home"));
+    // LIMPIEZA-VISTAS-VIEJAS: la página de inicio del servicio era del boceto anterior al cliente liviano.
+    // app.get("/home", homeController::index);
+    //
+    // app.get("/", ctx -> ctx.redirect("/home"));
 
     app.post("/necesidades/",necesidadController::crear);
     app.post("/necesidades/{id}/peticiones/",necesidadController::agregarPeticion);

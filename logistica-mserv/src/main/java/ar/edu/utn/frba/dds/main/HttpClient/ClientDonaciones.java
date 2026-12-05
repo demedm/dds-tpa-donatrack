@@ -8,8 +8,8 @@ import java.net.http.HttpResponse;
 public class ClientDonaciones {
 
   private final HttpClient client;
-  private final String baseUrl = "http://localhost:9001"; // El puerto de donaciones-mserv
-
+  private final String baseUrl =
+      System.getenv().getOrDefault("DONACIONES_HTTP_URL", "http://localhost:9001");
   public ClientDonaciones() {
     this.client = HttpClient.newHttpClient();
   }
@@ -21,6 +21,7 @@ public class ClientDonaciones {
       HttpRequest request = HttpRequest.newBuilder()
           .uri(URI.create(baseUrl + "/donaciones/" + idDonacion + "/estado"))
           .header("Content-Type", "application/json")
+          .header("X-Service-Token", System.getenv().getOrDefault("SERVICE_API_KEY", ""))
           .PUT(HttpRequest.BodyPublishers.ofString(jsonPayload))
           .build();
 
@@ -49,6 +50,7 @@ public class ClientDonaciones {
       HttpRequest request = HttpRequest.newBuilder()
           .uri(URI.create(baseUrl + "/donaciones/" + idDonacion + "/estado"))
           .header("Content-Type", "application/json")
+          .header("X-Service-Token", System.getenv().getOrDefault("SERVICE_API_KEY", ""))
           .PUT(HttpRequest.BodyPublishers.ofString(jsonPayload))
           .build();
 

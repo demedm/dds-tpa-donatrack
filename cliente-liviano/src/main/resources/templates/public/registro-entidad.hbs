@@ -1,5 +1,5 @@
 {{#partial "estilos"}}
-    <link rel="stylesheet" href="/assets/css/auth.css">
+    <link rel="stylesheet" href="/assets/css/publico.css">
 {{/partial}}
 
 {{#partial "contenido"}}
@@ -7,12 +7,14 @@
         <section class="auth-formulario">
             <h1 class="auth-titulo">Registrarme como entidad</h1>
 
-            {{#if error}}<p style="color:#b00020">{{error}}</p>{{/if}}
+            {{#if error}}
+                <div class="alerta-error">{{error}}</div>
+            {{/if}}
 
             <form action="/registro/entidad" method="POST" class="form-auth" id="formRegistro">
                 <div class="campo">
                     <label for="razonSocial">Razón social</label>
-                    <input type="text" id="razonSocial" name="razonSocial" required>
+                    <input type="text" id="razonSocial" name="razonSocial" placeholder="Nombre de tu entidad"required>
                 </div>
                 <div class="campo">
                     <label for="direccion">Dirección</label>
@@ -20,14 +22,14 @@
                 </div>
                 <div class="campo">
                     <label for="email">Email</label>
-                    <input type="email" id="email" name="email" autocomplete="email" required>
+                    <input type="email" id="email" name="email" autocomplete="email" placeholder="entidad@mail"required>
                 </div>
                 <div class="campo">
                     <label for="telefono">Teléfono</label>
                     <input type="tel" id="telefono" name="telefono" required>
                 </div>
                 <div class="campo">
-                    <label for="telefono">¿Que tipo de beneficiaria sos?</label>
+                    <label for="tipo">¿Que tipo de beneficiaria sos?</label>
                     <input type="text" id="tipo" name="tipo" placeholder="Ej hogar, comedor" required>
                 </div>
                 <div class="campo">
@@ -44,7 +46,7 @@
         </section>
 
         <div class="auth-imagen">
-            <img src="/assets/images/istockphoto-1372606861-1024x1024.jpg" alt="Persona entregando ropa donada">
+            <img src="/assets/images/Fotohome.jpg" alt="Persona entregando ropa donada">
         </div>
     </div>
     <script>

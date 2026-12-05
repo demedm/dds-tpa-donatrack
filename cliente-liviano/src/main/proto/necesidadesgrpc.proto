@@ -53,6 +53,7 @@ message PeticionProto {
   double cantidad_requerida = 3;
   double cantidad_recibida = 4;
   double cantidad_comprometida = 5;
+  string unidad = 6;
 }
 
 message NecesidadProto {

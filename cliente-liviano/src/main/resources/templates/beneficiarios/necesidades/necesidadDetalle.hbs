@@ -10,8 +10,8 @@
                 <a class="link-volver" href="/necesidades">← Volver a mis necesidades</a>
                 <h1 class="panel-titulo">{{necesidad.descripcion}}</h1>
                 <div class="detalle-badges">
-                    <span class="tag">{{necesidad.tipo}}</span>
-                    <span class="badge">{{necesidad.estado}}</span>
+                    <span class="badge">{{necesidad.tipo}}</span>
+                    <span class="badge">{{necesidad.estadoFormateado}}</span>
                     {{#if necesidad.esRecurrente}}
                         <span class="badge badge-info">Próximo vencimiento el {{necesidad.proximoVencimiento}}</span>
                         {{#if necesidad.estaVencida}}
@@ -47,11 +47,11 @@
                                 <div class="card-metricas">
                                     <div class="metrica-dato">
                                         <span class="metrica-label">Solicitada</span>
-                                        <strong class="metrica-valor">{{this.cantidadRequeridaEntera}}</strong>
+                                        <strong class="metrica-valor">{{this.cantidadRequeridaEntera}} {{this.unidadFormateada}}</strong>
                                     </div>
                                     <div class="metrica-dato">
                                         <span class="metrica-label">Recibida</span>
-                                        <strong class="metrica-valor">{{this.cantidadRecibidaEntera}}</strong>
+                                        <strong class="metrica-valor">{{this.cantidadRecibidaEntera}} {{this.unidadFormateada}}</strong>
                                     </div>
                                 </div>
                             </article>
