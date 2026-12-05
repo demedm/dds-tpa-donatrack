@@ -54,12 +54,12 @@ services:
     build:
       context: .
       dockerfile: logistica-mserv/Dockerfile
-    # Se publica solo hacia esta misma máquina (127.0.0.1), no hacia la red: es para que el
-    # planificador de rutas, que corre fuera de Docker, pueda llamar al callback.
-    # Si el planificador no se usa, se puede borrar este bloque "ports".
+    # Se publica solo hacia esta misma máquina (127.0.0.1), no hacia la red. El planificador de
+    # este compose se conecta por la red interna, así que este bloque "ports" es solo para pruebas
+    # locales y se puede borrar.
     ports:
       - "127.0.0.1:9002:9002"
-    # para llegar al planificador que corre en la máquina anfitriona (Linux lo necesita)
+    # para llegar a un planificador externo que corra en la máquina anfitriona (opcional)
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:
@@ -72,8 +72,8 @@ services:
       DONACIONES_HTTP_URL: http://donaciones:9001
       DONACIONES_URL: http://donaciones:9001/
       CLIENTE_URL: http://cliente:9000
-      PLANNER_URL: ${PLANNER_URL:-http://host.docker.internal:9100}
-      CALLBACK_URL: ${CALLBACK_URL:-http://localhost:9002/callback/planificaciones}
+      PLANNER_URL: ${PLANNER_URL:-http://planificador:9100}
+      CALLBACK_URL: ${CALLBACK_URL:-http://logistica:9002/callback/planificaciones}
     healthcheck:
       test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/9091' || exit 1"]
       interval: 5s
@@ -83,6 +83,14 @@ services:
       db:
         condition: service_healthy
     restart: on-failure
+
+  # Planificador de rutas (simulado): recibe los lotes de logística, calcula y responde al callback.
+  # Usa la misma imagen que logística pero arranca otra clase; solo es visible dentro de la red de Docker.
+  planificador:
+    build:
+      context: .
+      dockerfile: logistica-mserv/Dockerfile
+    command: ["java", "-cp", "classes:lib/*", "planificador.Planificador"]
 
   cliente:
     build:
@@ -119,8 +127,8 @@ services:
       DONACIONES_URL: http://donaciones:9001/
       LOGISTICA_GRPC_HOST: logistica
       CLIENTE_URL: http://cliente:9000
-      PLANNER_URL: ${PLANNER_URL:-http://host.docker.internal:9100}
-      CALLBACK_URL: ${CALLBACK_URL:-http://localhost:9002/callback/planificaciones}
+      PLANNER_URL: ${PLANNER_URL:-http://planificador:9100}
+      CALLBACK_URL: ${CALLBACK_URL:-http://logistica:9002/callback/planificaciones}
       MAIL_HOST: ${MAIL_HOST}
       MAIL_PORT: ${MAIL_PORT}
       MAIL_USERNAME: ${MAIL_USERNAME}
