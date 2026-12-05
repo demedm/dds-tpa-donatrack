@@ -16,9 +16,9 @@ import java.io.IOException;
 public class Router {
   public void configure(Javalin app) throws IOException, InterruptedException {
     app.before(FiltroAutenticacion::exigir);
-      WithSimplePersistenceUnit persistencia = new WithSimplePersistenceUnit() {};
-      app.after("/necesidades", ctx -> persistencia.entityManager().clear());
-      app.after("/necesidades/*", ctx -> persistencia.entityManager().clear());
+    // libera la memoria y la conexión del hilo al terminar cada pedido: sin esto, el hilo sigue
+    // viendo copias viejas de los datos (por ejemplo, una donación ya asignada que figura en depósito)
+    app.after(ctx -> WithSimplePersistenceUnit.dispose());
 
       NecesidadController necesidadController = new NecesidadController();
       HomeController homeController = new HomeController();

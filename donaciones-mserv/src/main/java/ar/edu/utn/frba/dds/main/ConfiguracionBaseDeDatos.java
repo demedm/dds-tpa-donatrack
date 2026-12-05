@@ -23,6 +23,8 @@ public class ConfiguracionBaseDeDatos {
         propiedades.set("hibernate.connection.username", usuario);
       }
       propiedades.set("hibernate.connection.password", password);
+      // conexiones disponibles para atender pedidos en paralelo (por defecto Hibernate usa 20)
+      propiedades.set("hibernate.connection.pool_size", System.getenv().getOrDefault("DB_POOL_SIZE", "50"));
     });
 
   }
