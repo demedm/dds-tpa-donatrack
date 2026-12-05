@@ -37,14 +37,13 @@ services:
       MAIL_USERNAME: ${MAIL_USERNAME}
       MAIL_PASSWORD: ${MAIL_PASSWORD}
       MAIL_FROM: ${MAIL_FROM}
-<<<<<<< Updated upstream
     # al arrancar, donaciones registra al administrador también en logística (gRPC, puerto 9091):
     # si logística todavía no escucha, el administrador no se crea. Por eso espera a que esté lista.
-=======
+
       TWILIO_ACCOUNT_SID: ${}
       TWILIO_AUTH_TOKEN: ${}
       TWILIO_FROM_PHONE: ${}
->>>>>>> Stashed changes
+
     depends_on:
       db:
         condition: service_healthy
