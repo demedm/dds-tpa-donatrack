@@ -49,39 +49,23 @@ public class AdminController {
     return clientPlanificacion;
   }
 
-  public void administracion(@NotNull Context ctx) {
-    Map<String, Object> modelo = new HashMap<>();
-    UsuarioLogueado usuario = ctx.attribute("usuarioLogueado");
-    System.out.println("Usuario autenticado: " + usuario);
-    modelo.put("logueado", usuario != null);
-    ctx.render("admin/administracion.hbs");
-  }
-
+  // Importa donantes desde un CSV (el formulario está en Usuarios) y vuelve a Usuarios con el resultado
   public void importarDonantesDesdeCsv(@NotNull Context ctx) {
-    Map<String, Object> modelo = new HashMap<>();
+    String resultado = "error-archivo";
 
     try {
       UploadedFile archivo = ctx.uploadedFile("archivo");
 
-      if (archivo == null) {
-        ctx.status(400);
-        modelo.put("error", "No se recibió ningún archivo");
-        ctx.render("admin/administracion.hbs", modelo);
-        return;
-      }
-      String token = ctx.cookie("session");
-      HttpResponse<String> response = donaciones.importarDonantes(archivo, token);
-      ctx.status(response.statusCode());
-      if (response.statusCode() >= 200 && response.statusCode() < 300) {
-        modelo.put("exito", "Donantes cargados con éxito!");
-      } else {
-        modelo.put("error", "Error al importar: " + response.body());
+      if (archivo != null) {
+        HttpResponse<String> response = donaciones.importarDonantes(archivo, ctx.cookie("session"));
+        resultado = response.statusCode() >= 200 && response.statusCode() < 300 ? "ok" : "error";
       }
     } catch (Exception e) {
-      ctx.status(500);
-      modelo.put("error", "Error al importar donantes: " + e.getMessage());
+      System.err.println("Error importando donantes: " + e.getMessage());
+      resultado = "error";
     }
-    ctx.render("admin/administracion.hbs", modelo);
+
+    ctx.redirect("/admin/usuarios?tipo=donantes&importacion=" + resultado);
   }
 
   public void mostrarDonaciones(Context ctx) {
