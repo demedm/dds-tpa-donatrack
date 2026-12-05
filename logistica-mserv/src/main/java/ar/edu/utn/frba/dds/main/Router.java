@@ -11,6 +11,8 @@ import io.javalin.Javalin;
 public class Router {
   public void configure(Javalin app) {
     app.before(FiltroAutenticacion::exigir);
+    // libera la conexión a la base del hilo al terminar cada pedido (evita agotar el pool)
+    app.after(ctx -> io.github.flbulgarelli.jpa.extras.simple.WithSimplePersistenceUnit.dispose());
 
     MonitoreoController monitoreoController = new MonitoreoController();
     CamionController camionController = new CamionController();

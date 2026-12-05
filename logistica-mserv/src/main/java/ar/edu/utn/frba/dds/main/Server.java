@@ -56,6 +56,7 @@ Server {
     int grpcPort = 9091;
     io.grpc.Server grpcServer = io.grpc.ServerBuilder
             .forPort(grpcPort)
+            .intercept(new CierraConexionPorLlamada())
             .addService(new GrpcServiceLogisticaImplementation())
             .addService(new GrpcServiceUsuarioImplementation())
             .addService(new GrpcServiceRutasImplementation())
