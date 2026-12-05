@@ -156,6 +156,7 @@ public class GrpcClientNecesidadImplementation extends DonacionClient {
             pDto.setCantidadRequerida(p.getCantidadRequerida());
             pDto.setCantidadRecibida(p.getCantidadRecibida());
             pDto.setCantidadComprometida(p.getCantidadComprometida());
+            pDto.setUnidad(p.getUnidad());
             return pDto;
         }).collect(Collectors.toList());
 

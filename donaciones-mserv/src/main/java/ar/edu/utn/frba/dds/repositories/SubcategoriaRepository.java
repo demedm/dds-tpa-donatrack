@@ -27,6 +27,19 @@ public class SubcategoriaRepository implements WithSimplePersistenceUnit {
 
   }
 
+  /** Unidad de medida del catálogo para un ítem (por su nombre), o "" si no está. */
+  public String unidadDe(String descripcion) {
+    if (descripcion == null) return "";
+    return entityManager()
+        .createQuery("from Subcategoria s where s.descripcion = :descripcion", Subcategoria.class)
+        .setParameter("descripcion", descripcion)
+        .setMaxResults(1)
+        .getResultStream()
+        .findFirst()
+        .map(s -> s.getUnidad().name())
+        .orElse("");
+  }
+
   public List<Subcategoria> findByCategoria(String categoria){
     try {
         Categoria categoriaEnum = Categoria.valueOf(categoria.toUpperCase());
