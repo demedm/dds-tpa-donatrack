@@ -172,5 +172,7 @@ public class EntidadBeneficiaria implements Destinatario{
     this.mailsContacto.add(new Mail(direccionMail.trim()));
   }
 
-
+  public String getTipo() {
+    return tipo;
+  }
 }

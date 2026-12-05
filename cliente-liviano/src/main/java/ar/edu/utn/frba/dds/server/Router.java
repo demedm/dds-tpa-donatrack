@@ -82,6 +82,8 @@ public class Router {
 
     // las rutas comentadas son para poder ver las vistas sin loggear
     app.before("/usuarios/*", this::autenticados);
+    app.before("/cambio-contraseña", this::autenticados);
+    app.put("/cambio-contrasenia", session::cambiarContrasenia);
     app.before("/usuarios/*", new RolMiddleware(Rol.BENEFICIARIO)::validarPermisos);
     app.get("/usuarios/entregas-en-curso", logisticaController::entregasEnCurso);
 
@@ -151,6 +153,9 @@ public class Router {
       }
     });
     app.get("/usuario/logistica/entregas-en-curso", logisticaController::entregasEnCurso);
+    app.get("/usuario/perfil", session::verPerfil);
+    app.get("/usuario/datos", session::obtenerDatosUsuario);
+    app.put("/usuario/datos", session::modificarDatosUsuario);
 
   }
 

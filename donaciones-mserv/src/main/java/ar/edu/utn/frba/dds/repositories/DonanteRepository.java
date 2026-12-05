@@ -24,6 +24,10 @@ public class DonanteRepository implements WithSimplePersistenceUnit {
     this.registroDonantes = new RegistroDonante();
   }
 
+  public void actualizar(Persona donante) {
+    withTransaction(() -> entityManager().merge(donante));
+  }
+
   public void setNotificaciones(EventoNotificacionService notificaciones) {
     this.notificaciones = notificaciones;
   }

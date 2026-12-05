@@ -6,6 +6,9 @@ option java_package = "ar.edu.utn.frba.dds.grpc";
 service UsuarioService {
   rpc RegistrarUsuario (UsuarioRequest)
       returns (RegistroUsuarioResponse);
+  rpc CambiarContrasenia (CambioContraseniaRequest) returns (CambioContraseniaResponse);
+  rpc MostrarDatosUsuario (DatosUsuarioRequest) returns (DatosUsuarioResponse);
+  rpc ModificarDatosUsuario (ModificarDatosUsuarioRequest) returns (ModificarDatosUsuarioResponse);
 }
 
 message UsuarioRequest {
@@ -17,6 +20,57 @@ message UsuarioRequest {
 }
 
 message RegistroUsuarioResponse {
+  bool exito = 1;
+  string mensaje = 2;
+}
+
+message CambioContraseniaRequest {
+  int64 id = 1;
+  string viejaContrasenia = 2;
+  string nuevaContrasenia = 3;
+  string rol = 4;
+}
+
+message CambioContraseniaResponse {
+  bool exito = 1;
+  string mensaje = 2;
+}
+
+message DatosUsuarioRequest {
+  int64 id = 1;
+  string rol = 2;
+}
+
+message DatosUsuarioResponse {
+  string nombre = 1;
+  string apellido = 2;
+  repeated string mail = 3;
+  int32 edad = 4;
+  string genero = 5;
+  string direccion = 6;
+  string rubro = 7;
+  string tipoEntidad = 8;
+  string tipoJuridica = 9;
+  string telefono = 10;
+  string tipoPersona = 11;
+}
+
+message ModificarDatosUsuarioRequest {
+  int64 id = 1;
+  string rol = 2;
+  string nombre = 3;
+  string apellido = 4;
+  repeated string mail = 5;
+  int32 edad = 6;
+  string genero = 7;
+  string direccion = 8;
+  string rubro = 9;
+  string tipoEntidad = 10;
+  string tipoJuridica = 11;
+  string telefono = 12;
+}
+
+message ModificarDatosUsuarioResponse {
   bool exito = 1;
   string mensaje = 2;
 }

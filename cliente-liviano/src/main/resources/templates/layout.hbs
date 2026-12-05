@@ -13,6 +13,8 @@
     <link rel="stylesheet" href="/assets/css/componentes.css">
     <link rel="stylesheet" href="/assets/css/home.css">
     <link rel="stylesheet" href="/assets/css/main.css">
+    <link rel="stylesheet" href="/assets/css/componentes-layout/notificaciones.css">
+    <link rel="stylesheet" href="/assets/css/componentes-layout/drop-perfil.css">
     {{#block "estilos"}}{{/block}}
 </head>
 <body>
@@ -37,7 +39,6 @@
                     {{#if esBeneficiario}}
                         <a href="/necesidades">Mis Necesidades</a>
                         <a href="/usuario/donaciones">Donaciones asignadas</a>
-                        <a href="/necesidades/agregar-mail">+ Mail contacto</a>
                     {{/if}}
 
                 {{else}}
@@ -49,9 +50,150 @@
 
             <div class="acciones-nav">
                 {{#if logueado}}
-                    <a href="/logout" class="link-sesion">Cerrar sesión</a>
+
+                    <div class="notificaciones-container">
+
+                        <button
+                                type="button"
+                                class="notificaciones-toggle"
+                                id="notificacionesToggle"
+                                aria-label="Abrir notificaciones"
+                                aria-expanded="false"
+                                aria-controls="notificacionesDropdown">
+
+                            <svg width="23" height="23"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.8"
+                                 stroke-linecap="round"
+                                 stroke-linejoin="round">
+
+                                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+                                <path d="M10 21h4"/>
+
+                            </svg>
+
+                            {{#if cantidadNoLeidas}}
+                                <span class="notificaciones-badge">
+                                    {{cantidadNoLeidas}}
+                                </span>
+                            {{/if}}
+
+                        </button>
+
+                        <div class="notificaciones-dropdown"
+                             id="notificacionesDropdown"
+                             hidden>
+
+                            <div class="notificaciones-header">
+                                <h3 class="titulo-notificaciones">Notificaciones</h3>
+
+                                <button type="button"
+                                        id="marcarTodasLeidas">
+                                    Marcar todas como leídas
+                                </button>
+                            </div>
+
+                            <div class="notificaciones-lista" id="notificacionesLista">
+
+                                {{#if notificaciones}}
+                                    {{#each notificaciones}}
+                                        <div class="notificacion-item {{#unless leida}}no-leida{{/unless}}"
+                                             data-id="{{id}}">
+                                            <div class="notificacion-indicador"></div>
+                                            <div class="notificacion-contenido">
+                                                <p class="notificacion-titulo">
+                                                    {{titulo}}
+                                                </p>
+                                                <p class="notificacion-mensaje">
+                                                    {{mensaje}}
+                                                </p>
+                                                <span class="notificacion-fecha">
+                                                    {{fecha}}
+                                                </span>
+                                            </div>
+
+                                        </div>
+                                    {{/each}}
+                                {{else}}
+
+                                    <div class="notificaciones-vacias">
+                                        <p>No tenés notificaciones por el momento.</p>
+                                    </div>
+
+                                {{/if}}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="perfil-container">
+
+                        <button type="button"
+                                class="perfil-toggle"
+                                id="perfilToggle"
+                                aria-label="Abrir menú de perfil"
+                                aria-expanded="false"
+                                aria-controls="perfilDropdown">
+
+                            {{#if fotoPerfil}}
+                                <img src="{{fotoPerfil}}" alt="Foto de perfil">
+                            {{else}}
+                                <span class="perfil-iniciales">
+                                    {{inicialesUsuario}}
+                                </span>
+                            {{/if}}
+
+                        </button>
+
+                        <div class="perfil-dropdown" id="perfilDropdown" hidden>
+
+                            <div class="perfil-dropdown-header">
+
+                                <div class="perfil-avatar">
+                                    {{#if fotoPerfil}}
+                                        <img src="{{fotoPerfil}}" alt="Foto de perfil">
+                                    {{else}}
+                                        <span>{{inicialesUsuario}}</span>
+                                    {{/if}}
+                                </div>
+
+                                <div class="perfil-info">
+                                    <strong>{{nombreUsuario}}</strong>
+                                    <span>{{emailUsuario}}</span>
+                                </div>
+
+                            </div>
+
+                            <div class="perfil-separador"></div>
+
+                            <a href="/usuario/perfil" class="perfil-opcion">
+                                <span>👤</span>
+                                Ver perfil
+                            </a>
+
+                            <a href="/usuario/donaciones" class="perfil-opcion">
+                                <span>📦</span>
+                                Mi actividad
+                            </a>
+
+                            <div class="perfil-separador"></div>
+
+                            <a href="/logout" class="perfil-opcion perfil-cerrar">
+                                <span>↪</span>
+                                Cerrar sesión
+                            </a>
+
+                        </div>
+
+                    </div>
+
                 {{else}}
+
                     <a href="/login" class="link-sesion">Iniciar sesión</a>
+
                 {{/if}}
 
 
@@ -136,22 +278,8 @@
 
         <p class="footer-copyright">Copyright 2026. Todos los derechos reservados.</p>
     </footer>
-
-    /*
-        //ocultar header al bajar y lo muestra al subir
-        (() => {
-            let ultimoScroll = window.scrollY;
-            const header = document.querySelector('.header');
-            window.addEventListener('scroll', () => {
-                const actual = window.scrollY;
-                header.classList.toggle('header-oculto', actual > ultimoScroll && actual > 80);
-                ultimoScroll = actual;
-            }, { passive: true});
-
-        })();
-*/
 </body>
 
-
+<script src="/assets/js/drop-perfil.js"></script>
 
 </html>

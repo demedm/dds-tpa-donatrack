@@ -1,0 +1,223 @@
+
+/* CONTENEDOR */
+
+.notificaciones-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    font-family: var(--font-secondary);
+}
+
+/* CAMPANITA */
+
+.notificaciones-toggle {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+
+    color: white;
+    cursor: pointer;
+
+    transition: background 0.2s ease;
+}
+
+.notificaciones-toggle:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+/* BADGE */
+
+.notificaciones-badge {
+    position: absolute;
+    top: 0;
+    right: 0;
+
+    min-width: 17px;
+    height: 17px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0 4px;
+
+    background: #e53935;
+    color: white;
+
+    border-radius: 20px;
+
+    font-size: 10px;
+    font-weight: 700;
+}
+
+/* DROPDOWN */
+
+.notificaciones-dropdown {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+
+    width: 360px;
+    max-height: 430px;
+
+    background: white;
+    color: #333;
+
+    border-radius: 12px;
+    border: 1px solid #e8e8e8;
+
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.16);
+
+    z-index: 1000;
+
+    overflow: hidden;
+}
+
+.notificaciones-dropdown[hidden] {
+    display: none !important;
+}
+
+.notificaciones-dropdown:not([hidden]) {
+    display: block;
+}
+
+/* HEADER */
+
+.notificaciones-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 17px;
+
+    border-bottom: 1px solid #eeeeee;
+}
+
+.notificaciones-header h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.notificaciones-header button {
+    border: none;
+    background: none;
+
+    color: var(--color-text-secondary);
+    font-size: 11px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.notificaciones-header button:hover {
+    text-decoration: underline;
+}
+
+.titulo-notificaciones {
+    color: var(--color-complementary);
+    font-family: var(--font-tittles);
+}
+
+/* LISTA */
+
+.notificaciones-lista {
+    max-height: 350px;
+    overflow-y: auto;
+}
+
+/* ITEM */
+
+.notificacion-item {
+    display: flex;
+    gap: 12px;
+
+    padding: 15px 17px;
+
+    border-bottom: 1px solid #f1f1f1;
+
+    transition: background 0.2s;
+}
+
+.notificacion-item:hover {
+    background: #f8faf9;
+}
+
+.notificacion-item.no-leida {
+    background: #f0f8f5;
+}
+
+/* INDICADOR */
+
+.notificacion-indicador {
+    width: 8px;
+    height: 8px;
+
+    flex-shrink: 0;
+
+    margin-top: 5px;
+
+    border-radius: 50%;
+    background: transparent;
+}
+
+.notificacion-item.no-leida .notificacion-indicador {
+    background: #319875;
+}
+
+/* CONTENIDO */
+
+.notificacion-contenido {
+    flex: 1;
+}
+
+.notificacion-titulo {
+    margin: 0 0 5px;
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.notificacion-mensaje {
+    margin: 0 0 7px;
+
+    color: #666;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.notificacion-fecha {
+    color: #999;
+    font-size: 10px;
+}
+
+/* VACÍO */
+
+.notificaciones-vacias {
+    padding: 30px 15px;
+    text-align: center;
+
+    color: #888;
+    font-size: 13px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 480px) {
+    .notificaciones-dropdown {
+        position: fixed;
+        top: 75px;
+        right: 10px;
+        left: 10px;
+
+        width: auto;
+    }
+}

@@ -35,6 +35,7 @@ public class JwtRepositorio {
     return Jwts.builder()
         .subject(usuario.getDominioId().toString())
         .claim("rol", usuario.getRol().toString())
+        .claim("email", usuario.getEmail())
         .issuedAt(Date.from(Instant.now()))
         .expiration(Date.from(expiracionToken))
         .signWith(secretKey)

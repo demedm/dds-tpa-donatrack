@@ -1,0 +1,77 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "ar.edu.utn.frba.dds.grpc";
+
+service UsuarioService {
+  rpc RegistrarUsuario (UsuarioRequest)
+      returns (RegistroUsuarioResponse);
+  rpc CambiarContrasenia (CambioContraseniaRequest) returns (CambioContraseniaResponse);
+  rpc MostrarDatosUsuario (DatosUsuarioRequest) returns (DatosUsuarioResponse);
+  rpc ModificarDatosUsuario (ModificarDatosUsuarioRequest) returns (ModificarDatosUsuarioResponse);
+}
+
+message UsuarioRequest {
+  int64 id = 1;
+  string email = 2;
+  string rol = 3;
+  string razon_social = 4;
+  string direccion = 5;
+}
+
+message RegistroUsuarioResponse {
+  bool exito = 1;
+  string mensaje = 2;
+}
+
+message CambioContraseniaRequest {
+  int64 id = 1;
+  string viejaContrasenia = 2;
+  string nuevaContrasenia = 3;
+  string rol = 4;
+}
+
+message CambioContraseniaResponse {
+  bool exito = 1;
+  string mensaje = 2;
+}
+
+
+message DatosUsuarioRequest {
+  int64 id = 1;
+  string rol = 2;
+}
+
+message DatosUsuarioResponse {
+  string nombre = 1;
+  string apellido = 2; // persona fisica
+  repeated string mail = 3;
+  int32 edad = 4; // persona fisica
+  string genero = 5; // persona fisica
+  string direccion = 6;
+  string rubro = 7; // persona juridica
+  string tipoEntidad = 8; // beneficiario
+  string tipoJuridica = 9; // persona juridica
+  string telefono = 10;
+  string tipoPersona = 11;
+}
+
+message ModificarDatosUsuarioRequest {
+  int64 id = 1;
+  string rol = 2;
+  string nombre = 3;
+  string apellido = 4;
+  repeated string mail = 5;
+  int32 edad = 6;
+  string genero = 7;
+  string direccion = 8;
+  string rubro = 9;
+  string tipoEntidad = 10;
+  string tipoJuridica = 11;
+  string telefono = 12;
+}
+
+message ModificarDatosUsuarioResponse {
+  bool exito = 1;
+  string mensaje = 2;
+}

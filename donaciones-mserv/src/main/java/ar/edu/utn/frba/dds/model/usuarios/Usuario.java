@@ -61,4 +61,8 @@ public class Usuario {
   public Long getId() {
     return id;
   }
+
+  public void setHashPassword(String hashPassword) {
+    this.hashPassword = hashPassword;
+  }
 }

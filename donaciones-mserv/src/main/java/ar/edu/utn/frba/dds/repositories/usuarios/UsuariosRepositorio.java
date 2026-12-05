@@ -12,12 +12,17 @@ import ar.edu.utn.frba.dds.repositories.DonanteRepository;
 import io.github.flbulgarelli.jpa.extras.simple.WithSimplePersistenceUnit;
 
 import javax.persistence.EntityManager;
+import java.util.List;
 
 public class UsuariosRepositorio implements WithSimplePersistenceUnit {
   public static final UsuariosRepositorio Instance = new UsuariosRepositorio();
 
   public UsuariosRepositorio() {
 
+  }
+
+  public void actualizar(Usuario usuario) {
+    withTransaction(() -> entityManager().merge(usuario));
   }
 
   // si el donante no esta registrado, lo registra
@@ -62,6 +67,17 @@ public class UsuariosRepositorio implements WithSimplePersistenceUnit {
         .getResultList().stream().findFirst().orElse(null);
     if (usuario == null) {
       throw new UsuarioNotFoundException(email);
+    }
+    return usuario;
+  }
+
+  public List<Usuario> buscarXdominioId(Long id) {
+    var usuario = entityManager().createQuery(
+            "from Usuario u where u.dominioId = :id", Usuario.class)
+        .setParameter("id", id)
+        .getResultList();
+    if (usuario == null) {
+      throw new UsuarioNotFoundException(id);
     }
     return usuario;
   }
@@ -184,5 +200,17 @@ public class UsuariosRepositorio implements WithSimplePersistenceUnit {
           "No se pudo registrar al usuario.", e
       );
     }
+  }
+
+  public Usuario buscarXdominioIdYRol(long id, Rol rol) {
+    return entityManager()
+        .createQuery(
+            "SELECT u FROM Usuario u WHERE u.dominioId = :dominioId AND u.rol = :rol",
+            Usuario.class)
+        .setParameter("dominioId", id)
+        .setParameter("rol", rol)
+        .getResultStream()
+        .findFirst()
+        .orElse(null);
   }
 }

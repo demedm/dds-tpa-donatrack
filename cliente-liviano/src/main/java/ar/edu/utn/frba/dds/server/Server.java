@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.clients.GrpcClientImplementation.GrpcClientMonitoreoI
 import ar.edu.utn.frba.dds.clients.GrpcClientImplementation.GrpcClientNecesidadImplementation;
 import ar.edu.utn.frba.dds.clients.GrpcClientImplementation.GrpcClientPlaniImplementation;
 import ar.edu.utn.frba.dds.clients.GrpcClientImplementation.GrpcClientRutaImplementation;
+import ar.edu.utn.frba.dds.clients.GrpcClientImplementation.GrpcClientUsuarioImplementation;
 import ar.edu.utn.frba.dds.server.templates.JavalinRenderer;
 import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
@@ -23,6 +24,7 @@ public class Server {
   private static GrpcClientRutaImplementation clientRuta;
   private static GrpcClientMonitoreoImplementation clientMonitoreo =
       new GrpcClientMonitoreoImplementation();
+  private static GrpcClientUsuarioImplementation clientUsuario;
 
   private static void initializeStaticFiles(JavalinConfig config) {
     config.staticFiles.add(staticFileConfig -> {
@@ -56,6 +58,7 @@ public class Server {
     clientPlanificacion = new GrpcClientPlaniImplementation();
     gestionDonaciones = new GrpcClientGestionDonacionesImplementation();
     clientRuta = new GrpcClientRutaImplementation();
+    clientUsuario = new GrpcClientUsuarioImplementation();
     iniciarMonitoreo();
     System.out.println("Inicializados clientes grpc");
   }
@@ -74,7 +77,7 @@ public class Server {
     gestionDonaciones.cerrarCanal();
     clientRuta.cerrarCanal();
     clientMonitoreo.cerrarCanal();
-
+    clientUsuario.cerrarCanal();
     System.out.println("Clientes grpc cerrados.");
   }
 
@@ -109,4 +112,9 @@ public class Server {
   public static GrpcClientMonitoreoImplementation getClientMonitoreo() {
     return clientMonitoreo;
   }
+
+  public static GrpcClientUsuarioImplementation getClientUsuario() {
+    return clientUsuario;
+  }
+
 }

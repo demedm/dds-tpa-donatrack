@@ -1,0 +1,170 @@
+/* CONTENEDOR */
+
+.perfil-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    font-family: var(--font-secondary);
+}
+
+/* BOTÓN AVATAR */
+
+.perfil-toggle {
+    width: 42px;
+    height: 42px;
+
+    border: 2px solid rgba(255,255,255,0.8);
+    border-radius: 50%;
+
+    padding: 0;
+    overflow: hidden;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #d9eee6;
+    cursor: pointer;
+
+    transition: transform 0.2s, border-color 0.2s;
+}
+
+.perfil-toggle:hover {
+    transform: scale(1.06);
+    border-color: white;
+}
+
+.perfil-toggle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.perfil-iniciales {
+    color: #26765d;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* DROPDOWN */
+
+.perfil-dropdown {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+
+    width: 255px;
+
+    background: white;
+    color: #333;
+
+    border: 1px solid #eaeaea;
+    border-radius: 12px;
+
+    box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+
+    overflow: hidden;
+    z-index: 1000;
+}
+
+.perfil-dropdown[hidden] {
+    display: none;
+}
+
+/* INFORMACIÓN */
+
+.perfil-dropdown-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 17px;
+}
+
+.perfil-avatar {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+
+    border-radius: 50%;
+    overflow: hidden;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #d9eee6;
+    color: #26765d;
+
+    font-weight: 700;
+}
+
+.perfil-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.perfil-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 4px;
+}
+
+.perfil-info strong {
+    font-size: 13px;
+    color: #333;
+}
+
+.perfil-info span {
+    font-size: 11px;
+    color: #888;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* OPCIONES */
+
+.perfil-opcion {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 12px 17px;
+
+    color: #444;
+    text-decoration: none;
+
+    font-size: 13px;
+
+    transition: background 0.2s;
+}
+
+.perfil-opcion:hover {
+    background: #f3f8f5;
+}
+
+.perfil-opcion span {
+    width: 18px;
+    text-align: center;
+}
+
+/* SEPARADOR */
+
+.perfil-separador {
+    height: 1px;
+    background: #eeeeee;
+}
+
+/* CERRAR SESIÓN */
+
+.perfil-cerrar {
+    color: #d34b4b;
+}
+
+.perfil-cerrar:hover {
+    background: #fff3f3;
+}
