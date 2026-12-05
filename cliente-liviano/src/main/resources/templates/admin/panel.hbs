@@ -1,0 +1,91 @@
+{{#partial "estilos"}}
+    <link rel="stylesheet" href="/assets/css/admin/admin.css">
+    <link rel="stylesheet" href="/assets/css/admin/admin-panel.css">
+{{/partial}}
+
+{{#partial "contenido"}}
+    <div class="admin">
+        <h1 class="sr-only">Panel de administración</h1>
+
+        <nav class="admin-tabs" aria-label="Secciones de administración">
+            <a href="/admin/donaciones">Donaciones</a>
+            <a href="/admin/usuarios">Usuarios</a>
+            <a href="/admin/logistica">Logística</a>
+        </nav>
+
+        {{#if errorDonaciones}}<p class="aviso aviso-error" role="alert">{{errorDonaciones}}</p>{{/if}}
+        {{#if errorLogistica}}<p class="aviso aviso-error" role="alert">{{errorLogistica}}</p>{{/if}}
+
+        {{#unless errorDonaciones}}
+            <!-- Recorrido de una donación -->
+            <div class="panel-recorrido">
+                <a class="panel-paso {{#if vencenEstaSemana}}panel-paso-aviso{{/if}}" href="/admin/donaciones"
+                   title="Donaciones que ya están en el depósito y todavía no tienen una entidad elegida">
+                    <small>Donaciones por asignar</small>
+                    <strong>{{porAsignar}}</strong>
+                    <span>En el depósito, esperando que se les elija una entidad.</span>
+                    {{#if vencenEstaSemana}}<em>{{vencenEstaSemana}} vencen en los próximos 7 días</em>{{/if}}
+                </a>
+                <a class="panel-paso" href="/admin/donaciones?vista=otras&estado=En+traslado"
+                   title="Donaciones que ya salieron en un camión y todavía no llegaron a la entidad">
+                    <small>Donaciones en traslado</small>
+                    <strong>{{enTraslado}}</strong>
+                    <span>Salieron en un camión y todavía no llegaron a la entidad.</span>
+                </a>
+                <a class="panel-paso" href="/admin/donaciones?vista=otras&estado=Entregada"
+                   title="Donaciones que ya fueron recibidas por la entidad beneficiaria">
+                    <small>Donaciones entregadas</small>
+                    <strong>{{entregadas}}</strong>
+                    <span>Ya las recibió la entidad beneficiaria.</span>
+                </a>
+            </div>
+        {{/unless}}
+
+        {{#unless errorLogistica}}
+            <div class="panel-tarjetas">
+                <a class="panel-tarjeta" href="/admin/logistica"
+                   title="Camiones sin ruta asignada que pueden salir ahora">
+                    <small>Camiones disponibles</small>
+                    <strong>{{camionesDisponibles}} / {{camionesTotal}}</strong>
+                    <span>Sin ruta asignada, listos para salir. El total es la flota completa.</span>
+                </a>
+                <a class="panel-tarjeta {{#if camionesMantenimiento}}panel-tarjeta-aviso{{/if}}" href="/admin/logistica"
+                   title="Camiones que no pueden salir hasta que terminen de repararse">
+                    <small>Camiones en mantenimiento</small>
+                    <strong>{{camionesMantenimiento}}</strong>
+                    <span>No pueden salir a ruta hasta que se reparen.</span>
+                </a>
+            </div>
+        {{/unless}}
+
+        <div class="panel-columnas">
+            <section aria-label="Para atender hoy">
+                <h2 class="panel-titulo">Para atender hoy</h2>
+                {{#if hayPendientes}}
+                    <ul class="panel-lista">
+                        {{#each pendientes}}
+                            <li>
+                                <a href="{{url}}">{{texto}}</a>
+                                <span class="panel-etiqueta panel-etiqueta-{{clase}}">{{etiqueta}}</span>
+                            </li>
+                        {{/each}}
+                    </ul>
+                {{else}}
+                    <p class="vacio vacio-chico">No hay nada pendiente por ahora.</p>
+                {{/if}}
+            </section>
+
+            <section aria-label="Accesos rápidos">
+                <h2 class="panel-titulo">Accesos rápidos</h2>
+                <div class="panel-accesos">
+                    <a href="/admin/donaciones/nueva">Registrar donación</a>
+                    <a href="/admin/donaciones">Asignar donaciones pendientes</a>
+                    <a href="/admin/camiones/nuevo">Registrar camión</a>
+                    <a href="/admin/usuarios?tipo=donantes">Importar donantes (CSV)</a>
+                </div>
+            </section>
+        </div>
+    </div>
+{{/partial}}
+
+{{>templates/layout}}

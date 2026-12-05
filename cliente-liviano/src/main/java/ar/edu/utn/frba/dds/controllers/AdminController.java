@@ -741,7 +741,7 @@ public class AdminController {
     Map<String, Object> f = new HashMap<>();
     f.put("id", s.getId());
     f.put("descripcion", donacion.getDescripcionGeneral());
-    f.put("bien", s.getSubcategoria());
+    f.put("bien", Formato.texto(s.getSubcategoria()));
     f.put("categoria", Formato.texto(s.getCategoria()));
     // solo los bienes en los que el estado importa (mobiliario, ropa) tienen estado de uso
     f.put("uso", s.getEstadoUso() == null || s.getEstadoUso().isBlank() ? null : Formato.texto(s.getEstadoUso()));

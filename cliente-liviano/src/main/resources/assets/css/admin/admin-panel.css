@@ -1,0 +1,219 @@
+.panel-titulo {
+    margin: 1.25rem 0 0.75rem;
+    font-family: var(--font-main);
+    font-size: 1.1rem;
+    color: var(--color-text);
+}
+
+.panel-tarjetas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.75rem;
+}
+
+.panel-tarjeta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 1rem 1.1rem;
+    font-family: var(--font-main);
+    color: var(--color-text);
+    text-decoration: none;
+    background-color: var(--color-light);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    transition: var(--transition);
+}
+
+.panel-tarjeta:hover {
+    border-color: var(--color-primary);
+    transform: translateY(-2px);
+}
+
+.panel-tarjeta small {
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+}
+
+.panel-tarjeta strong {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--color-primary);
+}
+
+.panel-tarjeta span {
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+}
+
+/* tarjeta que pide atención (por ejemplo, donaciones que vencen) */
+.panel-tarjeta-aviso {
+    background-color: #fdf0d3;
+    border-color: #e6c46a;
+}
+
+.panel-tarjeta-aviso strong {
+    color: #8a5a00;
+}
+/* ---- Para atender hoy y accesos rápidos ---- */
+.panel-columnas {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    margin-top: 0.5rem;
+}
+
+@media (max-width: 700px) {
+    .panel-columnas {
+        grid-template-columns: 1fr;
+    }
+}
+
+.panel-lista {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-main);
+    background-color: var(--color-light);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+}
+
+.panel-lista li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.7rem 1rem;
+    border-top: 1px solid var(--color-border);
+}
+
+.panel-lista li:first-child {
+    border-top: none;
+}
+
+.panel-lista a {
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.panel-lista a:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+}
+
+.panel-etiqueta {
+    padding: 0.1rem 0.65rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+    border-radius: 999px;
+}
+
+.panel-etiqueta-urgente {
+    color: #a32d2d;
+    background-color: #fceaea;
+}
+
+.panel-etiqueta-pronto {
+    color: #8a5a00;
+    background-color: #fdf0d3;
+}
+
+.panel-etiqueta-info {
+    color: #1d5a8a;
+    background-color: #e3f1fb;
+}
+
+.panel-accesos {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.panel-accesos a {
+    padding: 0.65rem 1rem;
+    font-family: var(--font-main);
+    color: var(--color-text);
+    text-decoration: none;
+    background-color: var(--color-light);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    transition: var(--transition);
+}
+
+.panel-accesos a:hover {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+/* ---- Recorrido de una donación (por asignar -> en traslado -> entregadas) ---- */
+.panel-recorrido {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+}
+
+@media (max-width: 600px) {
+    .panel-recorrido {
+        grid-template-columns: 1fr;
+    }
+}
+
+.panel-paso {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 1rem 1.25rem;
+    font-family: var(--font-main);
+    color: var(--color-text);
+    text-decoration: none;
+    background-color: var(--color-light);
+    border-left: 1px solid var(--color-border);
+    transition: var(--transition);
+}
+
+.panel-paso:first-child {
+    border-left: none;
+}
+
+.panel-paso:hover {
+    background-color: var(--color-light-secondary);
+}
+
+.panel-paso small,
+.panel-paso span {
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+}
+
+.panel-paso strong {
+    font-size: 2.2rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--color-primary);
+}
+
+.panel-paso-aviso {
+    background-color: #fdf0d3;
+}
+
+.panel-paso-aviso strong,
+.panel-paso-aviso span {
+    color: #8a5a00;
+}
+
+/* aviso dentro de un paso (por ejemplo, cuántas vencen pronto) */
+.panel-paso em {
+    margin-top: 0.35rem;
+    font-size: 0.85rem;
+    font-style: normal;
+    font-weight: 700;
+    color: #8a5a00;
+}

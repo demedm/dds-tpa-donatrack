@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.dto;
 
+import ar.edu.utn.frba.dds.vistas.Formato;
+
 public class PeticionDto {
     private Long id;
     private String subclase;
@@ -7,6 +9,11 @@ public class PeticionDto {
     private Double cantidadRecibida;
     private Double cantidadComprometida;
 
+    private String unidad;
+
+    public String getUnidad() { return unidad; }
+    public void setUnidad(String unidad) { this.unidad = unidad; }
+    public String getUnidadFormateada() { return Formato.unidad(unidad); }
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getSubclase() { return subclase; }

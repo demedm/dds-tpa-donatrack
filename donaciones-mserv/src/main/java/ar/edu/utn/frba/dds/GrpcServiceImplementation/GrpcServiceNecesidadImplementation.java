@@ -161,6 +161,7 @@ public class GrpcServiceNecesidadImplementation extends NecesidadServiceGrpc.Nec
                         .setCantidadRequerida(p.getCantidadRequerida() != null ? p.getCantidadRequerida().doubleValue() : 0.0)
                         .setCantidadRecibida(p.getCantidadRecibida() != null ? p.getCantidadRecibida().doubleValue() : 0.0)
                         .setCantidadComprometida(p.getCantidadComprometida() != null ? p.getCantidadComprometida().doubleValue() : 0.0)
+                        .setUnidad(subcategoriaRepo.unidadDe(p.getSubclase()))
                         .build());
             }
         }

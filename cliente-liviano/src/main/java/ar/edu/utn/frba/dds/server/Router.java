@@ -11,6 +11,7 @@ import ar.edu.utn.frba.dds.controllers.NecesidadController;
 import ar.edu.utn.frba.dds.controllers.RolMiddleware;
 import ar.edu.utn.frba.dds.controllers.SessionController;
 import ar.edu.utn.frba.dds.controllers.TelemetriaController;
+import ar.edu.utn.frba.dds.controllers.PanelController;
 import ar.edu.utn.frba.dds.controllers.UsuariosController;
 import ar.edu.utn.frba.dds.dto.UsuarioLogueado;
 import ar.edu.utn.frba.dds.repositorios.JwtRepositorio;
@@ -29,6 +30,7 @@ public class Router {
     var logisticaController = new LogisticaController();
     var adminController = new AdminController();
     var usuariosController = new UsuariosController();
+    var panelController = new PanelController();
     var donanteController = new DonanteController();
     var telemetriaController = new TelemetriaController();
     var beneficiarioController = new BeneficiarioController();
@@ -92,7 +94,7 @@ public class Router {
     app.before("/admin/*", session::validarAutenticacion);
     app.before("/admin/*", new RolMiddleware(Rol.ADMIN)::validarPermisos);
 
-    app.get("/admin/panel", ctx -> ctx.redirect("/admin/donaciones"));
+    app.get("/admin/panel", panelController::mostrar);
 
     app.before("/ubicaciones/stream", ctx -> {
       String token = ctx.cookie("session");

@@ -85,7 +85,7 @@ public class UsuariosController {
 
   // ----- donantes -----
 
-  private List<Map<String, Object>> filasDonantes(List<DonanteDTO> donantes, List<DonacionDto> todas) {
+  public List<Map<String, Object>> filasDonantes(List<DonanteDTO> donantes, List<DonacionDto> todas) {
     List<Map<String, Object>> filas = new ArrayList<>();
 
     for (DonanteDTO d : donantes) {
@@ -129,7 +129,7 @@ public class UsuariosController {
 
   // ----- entidades -----
 
-  private List<Map<String, Object>> filasEntidades(List<EntidadDTO> entidades, List<DonacionDto> todas) {
+  public List<Map<String, Object>> filasEntidades(List<EntidadDTO> entidades, List<DonacionDto> todas) {
     List<Map<String, Object>> filas = new ArrayList<>();
 
     for (EntidadDTO e : entidades) {
