@@ -1,27 +1,54 @@
 {{#partial "estilos"}}
-    <link rel="stylesheet" href="/assets/css/auth.css">
-    <link rel="stylesheet" href="/assets/css/donacion.css">
-    <link rel="stylesheet" href="/assets/css/donacion-detalle.css">
+    <link rel="stylesheet" href="/assets/css/admin/admin.css">
+    <link rel="stylesheet" href="/assets/css/admin/admin-donaciones.css">
+    <link rel="stylesheet" href="/assets/css/admin/registro-donacion.css">
 {{/partial}}
 
-
 {{#partial "contenido"}}
+    <div class="admin">
+        <h1 class="sr-only">Registrar donación</h1>
 
-    <div class="detalle-donacion">
-        <section class="detalle-panel">
+        <nav class="admin-tabs" aria-label="Secciones de administración">
+            <a href="/admin/donaciones">Donaciones</a>
+            <a href="/admin/usuarios">Usuarios</a>
+            <a href="/admin/logistica">Logística</a>
+        </nav>
 
-            <h1 class="detalle-titulo"> Registrar donación del deposito</h1>
+        <div class="registro-cabecera">
+            <div>
+                <h2 class="registro-titulo">Registrar donación</h2>
+                <p class="registro-subtitulo">Cargá lo que el donante dejó en el depósito.</p>
+            </div>
+            <a href="/admin/donaciones" class="enlace-accion">← Volver a Donaciones</a>
+        </div>
 
-            {{#if error}}
-                <p class="aviso aviso-error" role="alert">{{error}}</p>
-            {{/if}}
+        {{#if registrada}}
+            <p class="aviso aviso-ok" role="status">Se registró la donación #{{registrada}}. Podés cargar otra para el mismo donante.</p>
+        {{/if}}
 
-            <form action="/admin/donaciones" method="POST" class="form-detalle" id="formDetalle">
+        {{#if error}}
+            <p class="aviso aviso-error" role="alert">{{error}}</p>
+        {{/if}}
 
+        {{#if errores}}
+            <div class="aviso aviso-error" role="alert" id="erroresServidor">
+                <strong>No se registró la donación. Revisá estos datos:</strong>
+                <ul class="lista-errores">
+                    {{#each errores}}<li>{{this}}</li>{{/each}}
+                </ul>
+            </div>
+        {{/if}}
 
-                <!--- Datos de la donacion -->
+        {{#unless hayCatalogo}}
+            <p class="aviso aviso-error" role="alert">No se pudo cargar el catálogo de categorías. Recargá la página; si sigue igual, el servicio de donaciones no está disponible.</p>
+        {{/unless}}
+
+        <form action="/admin/donaciones" method="POST" id="formRegistro" novalidate>
+            <section class="tarjeta paso" aria-labelledby="tituloDonante">
+                <h3 class="paso-titulo" id="tituloDonante">Donante</h3>
+
                 <div class="campo campo-donante">
-                    <label for="buscarDonante">Donante *</label>
+                    <label for="buscarDonante">Donante <span class="obligatorio">*</span></label>
                     <input type="search" id="buscarDonante" value="{{donanteNombre}}" autocomplete="off"
                            placeholder="Escribí el nombre o el mail del donante" aria-controls="resultadosDonante">
                     <input type="hidden" name="donanteId" id="donanteId" value="{{donanteId}}">
@@ -29,281 +56,97 @@
                     <p class="ayuda-campo" id="ayudaDonante">
                         {{#if donanteId}}Donante elegido. Si querés cambiarlo, escribí otro nombre.{{else}}Escribí al menos 2 letras y elegí al donante de la lista.{{/if}}
                     </p>
+                    <p class="error-campo" id="errorDonante" role="alert" hidden></p>
                 </div>
 
                 <div class="campo">
-
-                    <label for="descripcionGeneral">Descripcion general</label>
-                    <input type="text" name="descripcionGeneral" id="descripcionGeneral" placeholder="Por ejemplo: caja que trajo el donante el martes">
-
+                    <label for="descripcionGeneral">Descripción general <span class="opcional">(opcional)</span></label>
+                    <input type="text" name="descripcionGeneral" id="descripcionGeneral" maxlength="200"
+                           value="{{descripcionGeneral}}" placeholder="Por ejemplo: caja que trajo el donante el martes">
                 </div>
+            </section>
 
-                <div id="listaArticulos">
-                    <!-- Articulo inicial-->
+            <section class="tarjeta paso" aria-labelledby="tituloArticulos">
+                <h3 class="paso-titulo" id="tituloArticulos">Artículos</h3>
+                <p class="ayuda">Cargá un artículo por cada tipo de bien que trajo el donante.</p>
 
-                    <fieldset class="articulo" data-indice="0">
+                <div id="listaArticulos"></div>
 
-                        <h2 class="articulo-titulo">Articulo</h2>
-
-                        <div class="campo">
-                            <label class="sr-only" for="categoria-0">Categoria</label>
-                            <select name="articulos[0][categoria]" id="categoria-0" class="select-categoria" required>
-                                <option value="" disabled selected>Categoria</option>
-                                <option value="ALIMENTOS_PERECEDEROS">Alimentos perecederos</option>
-                                <option value="ALIMENTOS_NO_PERECEDEROS">Alimentos no perecederos</option>
-                                <option value="VESTIMENTA">Vestimenta</option>
-                                <option value="MOBILIARIO">Mobiliario</option>
-                                <option value="ELECTRODOMESTICOS">Electrodomésticos</option>
-                            </select>
-                        </div>
-
-                        <div class="campo">
-
-                            <label class="sr-only" for="sub-categoria-0">Subcateogria</label>
-                            <input type="text" id="sub-categoria-0" name="articulos[0][subcategoria]" placeholder="Subcategoria * (por ejemplo ARROZ)" required>
-                        </div>
-
-
-                        <div class="campo">
-                            <label class="sr-only" for="unidad-0">Unidad</label>
-                            <select id="unidad-0" name="articulos[0][unidad]" class="select-unidad" required>
-                                <option value="" disabled selected>Unidad</option>
-                                <option value="UNIDADES">Unidades</option>
-                                <option value="KILOGRAMOS">Kilogramos</option>
-                                <option value="LITROS">Litros</option>
-                            </select>
-                        </div>
-
-                        <div class="campo">
-                            <label class="sr-only" for="cantidad-0">Cantidad</label>
-                            <input type="number" id="cantidad-0" name="articulos[0][cantidad]" placeholder="Cantidad *" min="0.01" step="0.01" required>
-                        </div>
-
-                        <div class="campo">
-                            <label for="fechaVencimiento-0">Vencimiento (si es perecedero)</label>
-                            <input type="date" id="fechaVencimiento-0" name="articulos[0][fechaVencimiento]">
-                        </div>
-
-                        <div class="campo">
-                            <label for="estadoUso-0">Estado de uso (si no vence)</label>
-                            <select id="estadoUso-0" name="articulos[0][estadoUso]">
-                                <option value="">Sin estado</option>
-                                <option value="NUEVO">Nuevo</option>
-                                <option value="USADO">Usado</option>
-                            </select>
-                        </div>
-
-                        <div class="campo">
-                            <label for="descripcion-0">Descripcion *</label><textarea id="descripcion-0" name="articulos[0][descripcion]" placeholder="Breve descripcion ..." rows="6" required></textarea>
-                        </div>
-                    </fieldset>
+                <div class="acciones-articulos">
+                    <button type="button" class="boton-secundario" id="agregarArticulo">+ Agregar otro artículo</button>
+                    <p class="ayuda-campo" id="ayudaLimite"></p>
                 </div>
+            </section>
 
-                <button type="button" class="boton-agregar" id="agregarArticulo">Agregar Articulo
+            <p class="error-campo" id="errorFormulario" role="alert" hidden></p>
 
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <polyline points="9 18 15 12 9 6"></polyline>
-                    </svg>
-                </button>
-
-                <button type="submit" class="boton-auth boton-donar-final" >Registrar donación</button>
-
-            </form>
-
-        </section>
+            <div class="registro-acciones">
+                <button type="submit" class="boton-asignar" id="botonRegistrar">Registrar donación</button>
+                <button type="submit" name="otra" value="1" class="boton-secundario" id="botonRegistrarOtra">Registrar y cargar otra</button>
+            </div>
+        </form>
     </div>
 
-    <!-- Plantilla para clonar articulos -->
+    <!-- Plantilla de un artículo: el script la copia cada vez que se agrega uno -->
     <template id="plantillaArticulo">
-
-        <fieldset class="articulo" data-indice="__I__">
-
+        <fieldset class="articulo">
             <div class="articulo-cabecera">
-                <h2 class="articulo-titulo">Articulo</h2>
-                <button type="button" class="boton-quitar" aria-label="Quitar articulo">x</button>
+                <legend class="articulo-titulo">Artículo <span class="articulo-numero"></span></legend>
+                <div class="articulo-botones">
+                    <button type="button" class="enlace-accion boton-quitar">Quitar</button>
+                </div>
             </div>
 
-            <div class="campo">
-                <label class="sr-only" for="categoria-__I__">Categoria</label>
-                <select id="categoria-__I__" name="articulos[__I__][categoria]" class="select-categoria" required>
+            <div class="articulo-grilla">
+                <div class="campo">
+                    <label data-para="categoria">Categoría <span class="obligatorio">*</span></label>
+                    <select data-campo="categoria"></select>
+                    <p class="error-campo" data-error="categoria" role="alert" hidden></p>
+                </div>
 
-                    <option value="" disabled selected>Categoria</option>
-                    <option value="ALIMENTOS_PERECEDEROS">Alimentos perecederos</option>
-                    <option value="ALIMENTOS_NO_PERECEDEROS">Alimentos no perecederos</option>
-                    <option value="VESTIMENTA">Vestimenta</option>
-                    <option value="MOBILIARIO">Mobiliario</option>
-                    <option value="ELECTRODOMESTICOS">Electrodomésticos</option>
+                <div class="campo">
+                    <label data-para="subcategoria">Subcategoría <span class="obligatorio">*</span></label>
+                    <select data-campo="subcategoria" disabled></select>
+                    <p class="error-campo" data-error="subcategoria" role="alert" hidden></p>
+                </div>
 
-                </select>
-            </div>
+                <div class="campo">
+                    <label data-para="cantidad">Cantidad <span class="obligatorio">*</span></label>
+                    <div class="cantidad-con-unidad">
+                        <input type="number" data-campo="cantidad" min="0.01" max="100000" step="0.01" inputmode="decimal" placeholder="0">
+                        <span class="unidad" data-unidad>Elegí la subcategoría</span>
+                    </div>
+                    <input type="hidden" data-campo="unidad">
+                    <p class="error-campo" data-error="cantidad" role="alert" hidden></p>
+                </div>
 
-            <div class="campo">
-                <label class="sr-only" for="sub-categoria-__I__">Subcateogria</label>
-                <input type="text" id="sub-categoria-__I__" name="articulos[__I__][subcategoria]" placeholder="Subcategoria * (por ejemplo ARROZ)" required>
-            </div>
+                <div class="campo" data-grupo="vencimiento" hidden>
+                    <label data-para="fechaVencimiento">Vencimiento <span class="obligatorio">*</span></label>
+                    <input type="date" data-campo="fechaVencimiento">
+                    <p class="error-campo" data-error="fechaVencimiento" role="alert" hidden></p>
+                </div>
 
-            <div class="campo">
-                <label class="sr-only" for="unidad-__I__">Unidad</label>
-                <select id="unidad-__I__" name="articulos[__I__][unidad]" required>
+                <div class="campo" data-grupo="estado" hidden>
+                    <span class="etiqueta">Estado del bien <span class="obligatorio">*</span></span>
+                    <div class="opciones-estado" role="radiogroup">
+                        <label class="opcion"><input type="radio" data-campo="estadoUso" value="NUEVO"> Nuevo</label>
+                        <label class="opcion"><input type="radio" data-campo="estadoUso" value="USADO"> Usado</label>
+                    </div>
+                    <p class="error-campo" data-error="estadoUso" role="alert" hidden></p>
+                </div>
 
-                    <option value="" disabled selected>Unidad</option>
-                    <option value="UNIDADES">Unidades</option>
-                    <option value="KILOGRAMOS">Kilogramos</option>
-                    <option value="LITROS">Litros</option>
-                </select>
-            </div>
-
-            <div class="campo">
-                <label class="sr-only" for="cantidad-__I__">Cantidad</label>
-                <input type="number" id="cantidad-__I__" name="articulos[__I__][cantidad]" placeholder="Cantidad *" min="0.01" step="0.01" required>
-            </div>
-
-            <div class="campo">
-                <label for="fechaVencimiento-__I__">Vencimiento (si es perecedero)</label>
-                <input type="date" id="fechaVencimiento-__I__" name="articulos[__I__][fechaVencimiento]">
-            </div>
-
-            <div class="campo">
-                <label for="estadoUso-__I__">Estado de uso (si no vence)</label>
-
-                <select id="estadoUso-__I__" name="articulos[__I__][estadoUso]" >
-
-                    <option value="">Sin estado</option>
-                    <option value="NUEVO">Nuevo</option>
-                    <option value="USADO">Usado</option>
-
-                </select>
-            </div>
-
-            <div class="campo">
-                <label for="descripcion-__I__">Descripcion *</label>
-
-                <textarea id="descripcion-__I__" name="articulos[__I__][descripcion]" placeholder="Breve descripcion ..." rows="6" required></textarea>
-
+                <div class="campo campo-ancho">
+                    <label data-para="descripcion">Descripción <span class="obligatorio">*</span></label>
+                    <textarea data-campo="descripcion" rows="2" maxlength="200" placeholder="Por ejemplo: paquetes de 1 kg, marca Gallo"></textarea>
+                    <p class="error-campo" data-error="descripcion" role="alert" hidden></p>
+                </div>
             </div>
         </fieldset>
     </template>
 
-<script>
-    const lista = document.getElementById('listaArticulos');
-    const plantilla = document.getElementById('plantillaArticulo');
-
-    let contador = 1;
-
-    //boton x de un articulo agregado lo saca del formulario
-
-    function activarArticulo(articulo) {
-        const quitar = articulo.querySelector('.boton-quitar');
-
-        if (quitar) {
-            quitar.addEventListener('click', () => articulo.remove());
-        }
-    }
-
-    document.getElementById('agregarArticulo').addEventListener('click',() => {
-        const html = plantilla.innerHTML.replaceAll('__I__',contador++);
-
-        lista.insertAdjacentHTML('beforeend', html);
-        const nuevo = lista.lastElementChild;
-
-        activarArticulo(nuevo);
-
-        nuevo.scrollIntoView({behavior: 'smooth', block: 'nearest'});
-
-    });
-
-
-</script>
-
-
-    <script>
-        // ----- Buscador de donantes: trae hasta 10 coincidencias, no toda la lista -----
-        (() => {
-            const campo = document.getElementById('buscarDonante');
-            const oculto = document.getElementById('donanteId');
-            const lista = document.getElementById('resultadosDonante');
-            const ayuda = document.getElementById('ayudaDonante');
-            const form = document.getElementById('formDetalle');
-            let espera;
-            let pedido = 0;
-
-            function cerrar() {
-                lista.hidden = true;
-                lista.innerHTML = '';
-            }
-
-            function elegir(donante) {
-                oculto.value = donante.id;
-                campo.value = donante.nombre;
-                ayuda.textContent = 'Donante elegido. Si querés cambiarlo, escribí otro nombre.';
-                cerrar();
-            }
-
-            function mostrar(donantes) {
-                lista.innerHTML = '';
-                if (donantes.length === 0) {
-                    const vacio = document.createElement('li');
-                    vacio.className = 'sin-resultados';
-                    vacio.textContent = 'Ningún donante coincide con la búsqueda.';
-                    lista.appendChild(vacio);
-                }
-                donantes.forEach(d => {
-                    const item = document.createElement('li');
-                    const boton = document.createElement('button');
-                    boton.type = 'button';
-                    boton.textContent = d.nombre;
-                    if (d.mail) {
-                        const mail = document.createElement('small');
-                        mail.textContent = d.mail;
-                        boton.appendChild(mail);
-                    }
-                    boton.addEventListener('click', () => elegir(d));
-                    item.appendChild(boton);
-                    lista.appendChild(item);
-                });
-                lista.hidden = false;
-            }
-
-            campo.addEventListener('input', () => {
-                oculto.value = '';                       // si cambia el texto, hay que volver a elegir
-                clearTimeout(espera);
-                const texto = campo.value.trim();
-                if (texto.length < 2) {
-                    ayuda.textContent = 'Escribí al menos 2 letras y elegí al donante de la lista.';
-                    cerrar();
-                    return;
-                }
-                ayuda.textContent = 'Elegí al donante de la lista.';
-                espera = setTimeout(async () => {
-                    const numero = ++pedido;
-                    try {
-                        const r = await fetch('/admin/donantes/buscar?q=' + encodeURIComponent(texto));
-                        if (!r.ok) throw new Error();
-                        const datos = await r.json();
-                        if (numero === pedido) mostrar(datos);   // ignora respuestas viejas
-                    } catch (e) {
-                        ayuda.textContent = 'No se pudo buscar donantes. Probá de nuevo.';
-                    }
-                }, 250);
-            });
-
-            document.addEventListener('click', e => {
-                if (!e.target.closest('.campo-donante')) cerrar();
-            });
-            campo.addEventListener('keydown', e => {
-                if (e.key === 'Escape') cerrar();
-                if (e.key === 'Enter') e.preventDefault();   // Enter no envía el formulario
-            });
-
-            form.addEventListener('submit', e => {
-                if (!oculto.value) {
-                    e.preventDefault();
-                    ayuda.textContent = 'Elegí un donante de la lista antes de registrar.';
-                    campo.focus();
-                }
-            });
-        })();
-    </script>
+    <script id="datosCatalogo" type="application/json">{{{catalogoJson}}}</script>
+    {{#if previosJson}}<script id="datosPrevios" type="application/json">{{{previosJson}}}</script>{{/if}}
+    <script src="/assets/js/registro-donacion.js"></script>
 {{/partial}}
 
 {{>templates/layout}}

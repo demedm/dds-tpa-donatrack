@@ -1,0 +1,335 @@
+/* =====================================================
+   PANEL DE ADMINISTRACIÓN: REGISTRAR DONACIÓN
+   Se carga después de admin.css y admin-donaciones.css
+   ===================================================== */
+
+.registro-cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin: 1.25rem 0 1rem;
+}
+
+.registro-titulo {
+    margin: 0;
+    font-family: var(--font-main);
+    font-size: 1.5rem;
+    color: var(--color-text);
+}
+
+.registro-subtitulo {
+    margin: 0.25rem 0 0;
+    font-family: var(--font-main);
+    font-size: 0.95rem;
+    color: var(--color-text-secondary);
+}
+
+.lista-errores {
+    margin: 0.4rem 0 0;
+    padding-left: 1.2rem;
+}
+
+.registro-principal {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-width: 0;
+}
+
+.paso {
+    padding: 1.25rem 1.5rem;
+}
+
+.paso-titulo {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 0.9rem;
+    font-family: var(--font-main);
+    font-size: 1.1rem;
+    color: var(--color-text);
+}
+
+/* ---- campos ---- */
+#formRegistro .campo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin-bottom: 0.9rem;
+    min-width: 0;
+}
+
+#formRegistro .campo[hidden] {
+    display: none;
+}
+
+#formRegistro label,
+#formRegistro .etiqueta {
+    font-family: var(--font-main);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--color-text);
+}
+
+#formRegistro input[type="text"],
+#formRegistro input[type="search"],
+#formRegistro input[type="number"],
+#formRegistro input[type="date"],
+#formRegistro select,
+#formRegistro textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.6rem 0.75rem;
+    font-family: var(--font-main);
+    font-size: 1rem;
+    color: var(--color-text);
+    background-color: var(--color-light);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+}
+
+#formRegistro textarea {
+    height: auto;
+    min-height: 4.2rem;
+    resize: vertical;
+}
+
+#formRegistro input:focus,
+#formRegistro select:focus,
+#formRegistro textarea:focus {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+}
+
+#formRegistro select:disabled {
+    color: var(--color-text-secondary);
+    background-color: var(--color-light-secondary);
+}
+
+#formRegistro input[aria-invalid="true"],
+#formRegistro select[aria-invalid="true"],
+#formRegistro textarea[aria-invalid="true"] {
+    border-color: #c62323;
+    background-color: #fff6f6;
+}
+
+.obligatorio {
+    color: #c62323;
+}
+
+.opcional {
+    font-weight: 400;
+    color: var(--color-text-secondary);
+}
+
+.error-campo {
+    margin: 0;
+    font-family: var(--font-main);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #a32d2d;
+}
+
+.error-campo[hidden],
+.ayuda-campo,
+.contador {
+    margin: 0;
+    font-family: var(--font-main);
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+}
+
+/* ---- buscador de donantes ---- */
+.campo-donante {
+    position: relative;
+}
+
+.resultados-donante {
+    position: absolute;
+    z-index: 5;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin: 0.2rem 0 0;
+    padding: 0.25rem 0;
+    max-height: 18rem;
+    overflow-y: auto;
+    list-style: none;
+    background-color: #fff;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+}
+
+.resultados-donante[hidden] {
+    display: none;
+}
+
+.resultados-donante button {
+    display: block;
+    width: 100%;
+    padding: 0.55rem 0.9rem;
+    font: inherit;
+    font-family: var(--font-main);
+    text-align: left;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+.resultados-donante button:hover,
+.resultados-donante button:focus {
+    background-color: var(--color-light-secondary);
+}
+
+.resultados-donante small {
+    display: block;
+    color: var(--color-text-secondary);
+}
+
+.resultados-donante .sin-resultados {
+    padding: 0.55rem 0.9rem;
+    font-family: var(--font-main);
+    color: var(--color-text-secondary);
+}
+
+/* ---- artículos ---- */
+#listaArticulos {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.articulo {
+    margin: 0;
+    padding: 1rem 1.1rem 0.4rem;
+    background-color: var(--color-light-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+}
+
+.articulo-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.8rem;
+}
+
+.articulo-titulo {
+    padding: 0;
+    font-family: var(--font-main);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--color-primary);
+}
+
+.articulo-botones {
+    display: flex;
+    gap: 1rem;
+}
+
+.articulo-botones [hidden] {
+    display: none;
+}
+
+.articulo-grilla {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1rem;
+}
+
+@media (max-width: 600px) {
+    .articulo-grilla {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.campo-ancho {
+    grid-column: 1 / -1;
+}
+
+.cantidad-con-unidad {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.cantidad-con-unidad input {
+    flex: 1;
+    min-width: 0;
+}
+
+.unidad {
+    min-width: 6.5rem;
+    font-family: var(--font-main);
+    font-size: 0.95rem;
+    color: var(--color-text-secondary);
+}
+
+.opciones-estado {
+    display: flex;
+    gap: 0.6rem;
+}
+
+.opcion {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.55rem 1rem;
+    font-weight: 400;
+    background-color: var(--color-light);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.opcion:has(input:checked) {
+    font-weight: 700;
+    border-color: var(--color-primary);
+    background-color: #eef0f6;
+}
+
+.opciones-estado[aria-invalid="true"] .opcion {
+    border-color: #c62323;
+}
+
+.acciones-articulos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.acciones-articulos button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+    }
+
+/* los avisos de esta pantalla usan la tipografía del sitio */
+.admin .aviso {
+    font-family: var(--font-main);
+}
+
+/* botones finales */
+.registro-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 1rem 0 2rem;
+}
+
+.registro-acciones button {
+    cursor: pointer;
+}
+
+.registro-acciones button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}

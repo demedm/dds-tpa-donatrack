@@ -468,28 +468,6 @@ public class AdminController {
 
   }
 
-  public void mostrarNuevaDonacion(Context ctx) {
-    Map<String, Object> modelo = new HashMap<>();
-    modelo.put("error", ctx.queryParam("error"));
-
-    // ?donanteId=ID (desde la ficha de un donante en Usuarios) deja ese donante ya elegido.
-    // Los demás se buscan escribiendo, así la página no carga a todos los donantes.
-    String elegido = ctx.queryParam("donanteId");
-    if (elegido != null && elegido.matches("[0-9]+")) {
-      try {
-        var donante = gestionDonaciones.donantePorId(Long.parseLong(elegido));
-        if (donante != null) {
-          modelo.put("donanteId", donante.getId());
-          modelo.put("donanteNombre", donante.getNombreIdentificador());
-        }
-      } catch (Exception e) {
-        modelo.put("error", "No se pudo cargar el donante elegido.");
-      }
-    }
-
-    ctx.render("admin/nueva-donacion.hbs", modelo);
-  }
-
   // Buscador de donantes del formulario "Registrar donación": hasta 10 coincidencias por nombre o mail
   public void buscarDonantes(Context ctx) {
     String texto = ctx.queryParam("q") == null ? "" : ctx.queryParam("q").trim();
@@ -511,75 +489,6 @@ public class AdminController {
       ctx.status(502).json(Map.of("error", "No se pudo buscar donantes"));
     }
   }
-
-  public void registrarDonacion(Context ctx) {
-    Long donanteId;
-
-    try {
-      donanteId = Long.parseLong(ctx.formParam("donanteId"));
-    } catch (Exception e) {
-      volverAlFormulario(ctx, "Elegir el donante de la donacion");
-      return;
-    }
-
-    Map<Integer, Map<String, String>> articulos = new TreeMap<>();
-
-    for (Map.Entry<String, List<String>> campo : ctx.formParamMap().entrySet()) {
-
-      String nombre = campo.getKey();
-
-      if (!nombre.startsWith("articulos[") || !nombre.endsWith("]") || campo.getValue().isEmpty()) {
-        continue;
-      }
-
-      String resto = nombre.substring("articulos[".length(), nombre.length() - 1);
-
-      int separador = resto.indexOf("][");
-      if (separador == -1) {
-        continue;
-      }
-
-      int indice;
-
-      try {
-        indice = Integer.parseInt(resto.substring(0, separador));
-      } catch (NumberFormatException e) {
-        continue;
-      }
-
-      String nombreCampo = resto.substring(separador + 2);
-
-      articulos.computeIfAbsent(indice, i -> new HashMap<>())
-          .put(nombreCampo, campo.getValue().get(0));
-
-      }
-
-      if (articulos.isEmpty()) {
-        volverAlFormulario(ctx, "Carga al menos un articulo");
-        return;
-      }
-
-      Long donacionId;
-      try {
-        donacionId = gestionDonaciones.crearDonacion(
-            donanteId, ctx.formParam("descripcionGeneral"), new ArrayList<>(articulos.values()));
-
-      } catch (Exception e) {
-        System.err.println("Error registrando la donacion: " + e.getMessage());
-        volverAlFormulario(ctx, e.getMessage());
-        return;
-      }
-
-
-      ctx.redirect("/admin/donaciones?registrada=" + donacionId);
-
-
-  }
-
-  private void volverAlFormulario(Context ctx, String mensaje) {
-    ctx.redirect("/admin/donaciones/nueva?error=" + URLEncoder.encode(mensaje, StandardCharsets.UTF_8));
-  }
-
 
   private void cargarRanking(Map<String, Object> modelo, Long segmentadaId,
                              Map<String, Object> seleccion) throws Exception {

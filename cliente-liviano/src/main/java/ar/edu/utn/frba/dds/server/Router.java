@@ -12,6 +12,7 @@ import ar.edu.utn.frba.dds.controllers.RolMiddleware;
 import ar.edu.utn.frba.dds.controllers.SessionController;
 import ar.edu.utn.frba.dds.controllers.TelemetriaController;
 import ar.edu.utn.frba.dds.controllers.PanelController;
+import ar.edu.utn.frba.dds.controllers.RegistroDonacionController;
 import ar.edu.utn.frba.dds.controllers.UsuariosController;
 import ar.edu.utn.frba.dds.dto.UsuarioLogueado;
 import ar.edu.utn.frba.dds.repositorios.JwtRepositorio;
@@ -31,6 +32,7 @@ public class Router {
     var adminController = new AdminController();
     var usuariosController = new UsuariosController();
     var panelController = new PanelController();
+    var registroDonacionController = new RegistroDonacionController();
     var donanteController = new DonanteController();
     var telemetriaController = new TelemetriaController();
     var beneficiarioController = new BeneficiarioController();
@@ -129,7 +131,7 @@ public class Router {
 
     app.post("/admin/logistica/planificar", logisticaController::iniciarPlanificacion);
 
-    app.get("/admin/donaciones/nueva", adminController::mostrarNuevaDonacion);
+    app.get("/admin/donaciones/nueva", registroDonacionController::mostrar);
     app.get("/admin/donantes/buscar", adminController::buscarDonantes);
     app.get("/admin/donaciones", adminController::mostrarDonaciones);
     app.get("/admin/usuarios", usuariosController::mostrar);
@@ -140,7 +142,7 @@ public class Router {
     app.get("/admin/camiones/nuevo", logisticaController::mostrarFormCamion);
     app.post("/admin/camiones/nuevo", logisticaController::registrarCamion);
 
-    app.post("/admin/donaciones", adminController::registrarDonacion);
+    app.post("/admin/donaciones", registroDonacionController::registrar);
     app.get("/admin/registro", session::mostrarRegistroAdmin);
     app.post("/admin/registro", session::registrarUsuario);
     app.post("/admin/donantes/importar", adminController::importarDonantesDesdeCsv);
