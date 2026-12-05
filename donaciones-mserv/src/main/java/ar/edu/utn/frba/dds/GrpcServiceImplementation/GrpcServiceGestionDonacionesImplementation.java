@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.GrpcServiceImplementation;
 
 import ar.edu.utn.frba.dds.dto.entrada.BienDTO;
+import ar.edu.utn.frba.dds.dto.entrada.ReglasDeBien;
 import ar.edu.utn.frba.dds.dto.salida.PropuestasSalidaDTO;
 import ar.edu.utn.frba.dds.grpc.BienProto;
 import ar.edu.utn.frba.dds.grpc.CrearDonacionRequest;
@@ -305,9 +306,23 @@ public class GrpcServiceGestionDonacionesImplementation
                 return;
             }
 
+            ReglasDeBien.validarDonacion(request.getDescripcionGeneral(), request.getBienesCount());
+
             List<BienDTO> bienesDTO = new ArrayList<>();
+            Map<Categoria, List<Subcategoria>> catalogos = new HashMap<>();
+            int numero = 0;
             for (BienProto bien: request.getBienesList()){
-                bienesDTO.add(aBienDTO(bien));
+                numero++;
+                BienDTO dto;
+                try {
+                    dto = aBienDTO(bien);
+                } catch (IllegalArgumentException e) {
+                    throw new IllegalArgumentException("Artículo " + numero + ": " + e.getMessage());
+                }
+                List<Subcategoria> catalogo = catalogos.computeIfAbsent(dto.getCategoria(),
+                    categoria -> SubcategoriaRepository.Instance.findByCategoria(categoria.name()));
+                ReglasDeBien.validarBien(numero, dto, catalogo, LocalDate.now());
+                bienesDTO.add(dto);
             }
 
             String descripcionGeneral = request.getDescripcionGeneral().isBlank() ? null : request.getDescripcionGeneral();
