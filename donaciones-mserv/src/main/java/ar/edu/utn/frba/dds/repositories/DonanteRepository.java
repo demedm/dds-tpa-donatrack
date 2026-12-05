@@ -91,6 +91,19 @@ public class DonanteRepository implements WithSimplePersistenceUnit {
         .getResultList();
   }
 
+  /** Donantes cuyo nombre o mail contienen el texto, ordenados por nombre, con tope de resultados. */
+  public List<Persona> buscar(String texto, int limite) {
+    String patron = "%" + (texto == null ? "" : texto.trim().toLowerCase()) + "%";
+    var consulta = entityManager()
+        .createQuery("SELECT p FROM Persona p WHERE lower(p.nombreIdentificador) LIKE :patron "
+            + "OR lower(p.mail.direccionMail) LIKE :patron ORDER BY p.nombreIdentificador", Persona.class)
+        .setParameter("patron", patron);
+    if (limite > 0) {
+      consulta.setMaxResults(limite);
+    }
+    return consulta.getResultList();
+  }
+
   public Persona buscarPorId(Long id) {
     return entityManager().find(Persona.class, id);
   }

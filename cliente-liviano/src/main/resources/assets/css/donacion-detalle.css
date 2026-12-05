@@ -168,3 +168,60 @@
         box-sizing: border-box;
     }
 }
+
+/* Buscador de donantes (registrar donación del admin) */
+.campo-donante {
+    position: relative;
+}
+
+.ayuda-campo {
+    margin: 0.35rem 0 0;
+    font-size: 0.85rem;
+    color: var(--color-text-secondary, #5b6a60);
+}
+
+.resultados-donante {
+    position: absolute;
+    z-index: 5;
+    left: 0;
+    right: 0;
+    margin: 0.2rem 0 0;
+    padding: 0.25rem 0;
+    max-height: 18rem;
+    overflow-y: auto;
+    list-style: none;
+    background-color: #fff;
+    border: 1px solid var(--color-border, #d1d5db);
+    border-radius: 8px;
+    box-shadow: 0 4px 14px rgba(37, 43, 66, 0.12);
+}
+
+.resultados-donante[hidden] {
+    display: none;
+}
+
+.resultados-donante button {
+    display: block;
+    width: 100%;
+    padding: 0.55rem 0.9rem;
+    font: inherit;
+    text-align: left;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+.resultados-donante button:hover,
+.resultados-donante button:focus {
+    background-color: var(--color-light-secondary, #f1f1f1);
+}
+
+.resultados-donante small {
+    display: block;
+    color: var(--color-text-secondary, #737373);
+}
+
+.resultados-donante .sin-resultados {
+    padding: 0.55rem 0.9rem;
+    color: var(--color-text-secondary, #737373);
+}

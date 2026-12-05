@@ -240,7 +240,17 @@ public class GrpcServiceGestionDonacionesImplementation
         try{
             ListaDonantesResponse.Builder respuesta = ListaDonantesResponse.newBuilder().setExito(true);
 
-            for (Persona donante : DonanteRepository.Instance.getRegistroDonantes()){
+            List<Persona> donantes;
+            if (request.getId() > 0) {
+                Persona uno = DonanteRepository.Instance.buscarPorId(request.getId());
+                donantes = uno == null ? List.of() : List.of(uno);
+            } else if (!request.getBusqueda().isBlank() || request.getLimite() > 0) {
+                donantes = DonanteRepository.Instance.buscar(request.getBusqueda(), request.getLimite());
+            } else {
+                donantes = DonanteRepository.Instance.getRegistroDonantes();
+            }
+
+            for (Persona donante : donantes){
                 DonanteProto.Builder proto = DonanteProto.newBuilder()
                     .setId(donante.getId())
                     .setNombreIdentificador(texto(donante.getNombreIdentificador()))

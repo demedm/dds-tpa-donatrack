@@ -128,6 +128,7 @@ public class Router {
     app.post("/admin/logistica/planificar", logisticaController::iniciarPlanificacion);
 
     app.get("/admin/donaciones/nueva", adminController::mostrarNuevaDonacion);
+    app.get("/admin/donantes/buscar", adminController::buscarDonantes);
     app.get("/admin/donaciones", adminController::mostrarDonaciones);
     app.get("/admin/usuarios", usuariosController::mostrar);
 

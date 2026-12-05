@@ -72,7 +72,11 @@ message ResultadoOperacion {
 }
 
 //pantalla 13
-message ListarDonantesRequest{}
+message ListarDonantesRequest{
+  string busqueda = 1;   // texto a buscar en el nombre o el mail (vacío = sin filtrar)
+  int32 limite = 2;      // máximo de resultados (0 = sin límite)
+  int64 id = 3;          // si es mayor a 0, devuelve solo ese donante
+}
 
 message DonanteProto{
   int64 id = 1;
