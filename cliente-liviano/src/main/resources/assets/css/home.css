@@ -22,10 +22,10 @@ body:has(.hero) .header.header-scrolled {
     min-height: 85vh;
     display: flex;
     align-items: center;
-    padding: 6rem 6% 9rem;
     background:
             linear-gradient(90deg, rgba(15, 20, 15, 0.78) 0%, rgba(15, 20, 15, 0.45) 55%, rgba(15, 20, 15, 0.2) 100%),
             url('/assets/images/istockphoto-1372606861-1024x1024.jpg') center/cover no-repeat;
+    padding-top: calc(var(--alto-header, 90px) + 4rem);
 }
 
 .hero-contenido {

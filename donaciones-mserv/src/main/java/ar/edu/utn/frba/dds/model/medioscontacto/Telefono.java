@@ -6,15 +6,6 @@ import com.twilio.rest.api.v2010.account.Message;
 import com.twilio.type.PhoneNumber;
 import javax.persistence.*;
 
-/**
- * Envío real de SMS mediante Twilio.
- *
- * Variables de entorno requeridas:
- *   TWILIO_ACCOUNT_SID
- *   TWILIO_AUTH_TOKEN
- *   TWILIO_FROM_PHONE  (ej: +15551234567)
- */
-
 @Embeddable
 public class Telefono implements MedioContacto {
   @Column(name = "nro_telefono")
@@ -50,11 +41,12 @@ public class Telefono implements MedioContacto {
     Twilio.init(accountSid, authToken);
 
     Message.creator(
-        new PhoneNumber(destinatario),
-        new PhoneNumber(fromPhone),
+        new PhoneNumber("Whatsapp: " + destinatario),
+        new PhoneNumber("Whatsapp: " + fromPhone),
         cuerpo
     ).create();
   }
+
 }
 
 //creeria que con la clase mensaje ya estaria
