@@ -41,8 +41,8 @@ public class Telefono implements MedioContacto {
     Twilio.init(accountSid, authToken);
 
     Message.creator(
-        new PhoneNumber("Whatsapp: " + destinatario),
-        new PhoneNumber("Whatsapp: " + fromPhone),
+        new PhoneNumber(destinatario),
+        new PhoneNumber(fromPhone),
         cuerpo
     ).create();
   }
